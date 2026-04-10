@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Roj Hawar - وەرگێڕی پێشکەوتوو | Advanced Translator</title>
+<!-- Google Fonts & Font Awesome 6 -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-container">
+<!-- Header -->
+<header class="main-header">
+<div class="dev-name" id="devModalBtn">
+<span>Roj Hawar</span> <i class="fas fa-code-branch"></i>
+</div>
+<button class="theme-toggle" id="themeToggleBtn" aria-label="Dark/Light mode">
+<i class="fas fa-moon"></i>
+</button>
+</header>
+
+<!-- Card translator -->
+<div class="translator-card" id="mainTranslatorUI">
+<!-- Language bar -->
+<div class="lang-bar">
+<div class="lang-selector" id="sourceLangGroup">
+<div class="custom-dropdown" id="sourceDropdown">
+<button class="dropdown-btn" id="sourceBtn"><span>🇺🇸</span> English</button>
+<div class="dropdown-menu" id="sourceMenu"></div>
+</div>
+</div>
+<button class="swap-btn" id="swapBtn" aria-label="Swap languages">
+<i class="fas fa-exchange-alt"></i>
+</button>
+<div class="lang-selector" id="targetLangGroup">
+<div class="custom-dropdown" id="targetDropdown">
+<button class="dropdown-btn" id="targetBtn"><span>🏴󠁧󠁢󠁷󠁬󠁳󠁿</span> Kurdish</button>
+<div class="dropdown-menu" id="targetMenu"></div>
+</div>
+</div>
+</div>
+
+<!-- Input / Output grid -->
+<div class="io-grid">
+<div class="text-box input-box">
+<textarea id="inputText" placeholder="لێرە بنووسە... Type here..." maxlength="5000"></textarea>
+<div class="box-footer">
+<span class="char-counter" id="charCounter">0/5000</span>
+<div class="action-icons">
+<button class="mic-btn" id="micBtn" title="تایپی دەنگی"><i class="fas fa-microphone"></i></button>
+<button class="clear-btn" id="clearBtn" style="display: none;" title="سڕینەوەی هەموو"><i class="fas fa-times-circle"></i></button>
+</div>
+</div>
+</div>
+<div class="text-box output-box">
+<div id="outputLoader" class="skeleton-wrapper" style="display: none;">
+<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton short"></div>
+</div>
+<div id="outputText" class="translated-text" dir="auto">وەرگێڕان دەردەکەوێت...</div>
+<div class="box-footer">
+<div></div>
+<div class="action-icons">
+<button id="copyOutputBtn" title="کۆپیکردن"><i class="far fa-copy"></i></button>
+<button id="ttsOutputBtn" title="خوێندنەوە"><i class="fas fa-volume-up"></i></button>
+<button id="favoriteStarBtn" title="زیادکردن بۆ دڵخوازەکان"><i class="far fa-star"></i></button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Dictionary panel (single word) -->
+<div id="dictionaryPanel" class="dict-area" style="display: none;"></div>
+</div>
+
+<!-- Conversation mode toggle + UI -->
+<div class="conv-toggle-area">
+<button id="convModeToggleBtn" class="primary-btn"><i class="fas fa-comments"></i> دۆخی گفتوگۆ / Conversation Mode</button>
+</div>
+<div id="conversationUI" class="conv-mode-container">
+<div class="conv-half conv-top" id="convTop">
+<h4><i class="fas fa-user"></i> کەسی یەکەم (Speaker A)</h4>
+<select class="convLangA"></select>
+<textarea class="convInputA" placeholder="لێرە بنووسە..."></textarea>
+<div class="box-footer"><span class="convCounterA">0/500</span><button class="convMicA"><i class="fas fa-microphone"></i></button><button class="convClearA">🧹 سڕینەوە</button></div>
+<div class="convOutputA"></div>
+<div class="conv-actions"><button class="convCopyA">📋 کۆپی</button> <button class="convTTSA">🔊 بیسە</button></div>
+</div>
+<div class="conv-half" id="convBottom">
+<h4><i class="fas fa-user"></i> کەسی دووەم (Speaker B)</h4>
+<select class="convLangB"></select>
+<textarea class="convInputB" placeholder="لێرە بنووسە..."></textarea>
+<div class="box-footer"><span class="convCounterB">0/500</span><button class="convMicB"><i class="fas fa-microphone"></i></button><button class="convClearB">🧹 سڕینەوە</button></div>
+<div class="convOutputB"></div>
+<div class="conv-actions"><button class="convCopyB">📋 کۆپی</button> <button class="convTTSB">🔊 بیسە</button></div>
+</div>
+</div>
+
+<!-- Favorites panel -->
+<div class="favorites-panel" id="favoritesPanel">
+<h4><i class="fas fa-star"></i> دڵخوازەکان (Favorites) <button id="clearFavsBtn" class="small-btn">🧹 پاککردنەوە</button></h4>
+<div id="favList" class="fav-list"></div>
+</div>
+</div>
+
+<!-- About Modal -->
+<div id="modalAbout" class="modal">
+<div class="modal-content">
+<h3>Roj Hawar</h3>
+<p>گەشەپێدەری پڕۆژەی وەرگێڕانی زیرەک. ئامانج: ڕێگە خۆشکردنی پەیوەندی نێوان زمانەکان بە تایبەتمەندییە نوێیەکان.</p>
+<button id="closeModalBtn" class="primary-btn">داخستن</button>
+</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
