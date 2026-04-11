@@ -218,8 +218,17 @@
 <div class="container">
   <header>
     <h1>🅑 Blvertaling</h1>
-    <div class="top-badge">🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥</div>
-    <button id="darkModeToggle" class="icon-btn" style="width: auto; border-radius: 40px; padding: 10px 20px;">🌙 تاریک/ڕووناک</button>
+    <div class="top-badge" data-i18n="badgeText">🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥</div>
+    
+    <div style="display:flex; gap: 10px; align-items:center; flex-wrap:wrap;">
+      <select id="uiLangSelect" style="width: auto; border-radius: 40px; padding: 10px 15px; background: var(--secondary-bg); color: var(--text-color); font-weight: bold; border: none;">
+        <option value="ckb">کوردی (سۆرانی)</option>
+        <option value="ku">Kurmancî</option>
+        <option value="en">English</option>
+        <option value="nl">Nederlands</option>
+      </select>
+      <button id="darkModeToggle" class="icon-btn" style="width: auto; border-radius: 40px; padding: 10px 20px;" data-i18n="darkModeBtn">🌙 تاریک/ڕووناک</button>
+    </div>
   </header>
 
   <div class="translation-box">
@@ -241,12 +250,12 @@
         <button id="swapLangs" class="icon-btn" title="پێچەوانەکردنەوەی زمانەکان">🔄</button>
       </div>
       
-      <textarea id="sourceText" rows="6" placeholder="Type here to translate..."></textarea>
+      <textarea id="sourceText" rows="6" placeholder="Type here to translate..." data-i18n-ph="sourcePlaceholder"></textarea>
       
       <div class="action-row">
         <span class="char-counter" id="charCounter">0 پیت</span>
         <div class="action-buttons">
-          <button id="speechInputBtn" style="background:#10b981;">🎤 قسەکردن</button>
+          <button id="speechInputBtn" style="background:#10b981;" data-i18n="speechInputBtn">🎤 قسەکردن</button>
           <button id="clearSourceBtn" class="icon-btn" style="color:#ef4444;" title="سڕینەوە">✖</button>
         </div>
       </div>
@@ -266,43 +275,43 @@
         <option value="FA">🇮🇷 فارسی</option>
       </select>
       
-      <textarea id="targetText" rows="6" readonly placeholder="وەرگێڕانەکە لێرە دەردەکەوێت..."></textarea>
+      <textarea id="targetText" rows="6" readonly placeholder="وەرگێڕانەکە لێرە دەردەکەوێت..." data-i18n-ph="targetPlaceholder"></textarea>
       
       <div class="action-row" style="justify-content: flex-end;">
         <div class="action-buttons">
           <button id="speechOutputBtn" class="icon-btn" title="خوێندنەوە">🔊</button>
           <button id="copyTargetBtn" class="icon-btn" title="کۆپیکردن">📋</button>
           <button id="shareBtn" class="icon-btn" title="بڵاوکردنەوە">📤</button>
-          <button id="favoriteBtn" style="background:#f59e0b;">⭐ دڵخواز</button>
+          <button id="favoriteBtn" style="background:#f59e0b;" data-i18n="favoriteBtn">⭐ دڵخواز</button>
         </div>
       </div>
     </div>
   </div>
 
   <div style="display: flex; justify-content: center; gap: 15px; margin: 25px 0; flex-wrap: wrap;">
-    <button id="aiChatBtn" style="background:#8b5cf6; padding: 14px 28px; font-size: 1.1rem;">🤖 پرسیار و وەڵامی زیرەک</button>
-    <button id="ocrImageBtn" style="background:#f97316; padding: 14px 28px; font-size: 1.1rem;">📷 وەرگێڕانی وێنە</button>
+    <button id="aiChatBtn" style="background:#8b5cf6; padding: 14px 28px; font-size: 1.1rem;" data-i18n="aiChatBtn">🤖 پرسیار و وەڵامی زیرەک</button>
+    <button id="ocrImageBtn" style="background:#f97316; padding: 14px 28px; font-size: 1.1rem;" data-i18n="ocrImageBtn">📷 وەرگێڕانی وێنە</button>
   </div>
 
   <div class="translation-box" style="grid-template-columns: 1fr 1fr;">
     <div class="card">
-      <h3>📖 فەرهەنگ و هاوواتا</h3>
+      <h3 data-i18n="dictTitle">📖 فەرهەنگ و هاوواتا</h3>
       <div style="display:flex; gap:10px; margin-top:10px;">
-        <input type="text" id="dictionaryWord" placeholder="وشەیەک بنووسە بە ئینگلیزی..." style="flex:1; padding:12px; border-radius:20px; border:1px solid var(--border-color); background:var(--secondary-bg); color:var(--text-color);">
-        <button id="lookupWordBtn" style="background:#0ea5e9;">گەڕان</button>
+        <input type="text" id="dictionaryWord" placeholder="وشەیەک بنووسە بە ئینگلیزی..." data-i18n-ph="dictPlaceholder" style="flex:1; padding:12px; border-radius:20px; border:1px solid var(--border-color); background:var(--secondary-bg); color:var(--text-color);">
+        <button id="lookupWordBtn" style="background:#0ea5e9;" data-i18n="lookupBtn">گەڕان</button>
       </div>
       <div id="dictionaryResult" style="margin-top:15px; font-size:0.95rem; line-height:1.6;"></div>
     </div>
 
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>⭐ دڵخوازەکان & مێژوو</h3>
-        <button id="clearHistoryBtn" style="background:#ef4444; font-size:0.8rem; padding:6px 12px;">سڕینەوە</button>
+        <h3 data-i18n="favHistTitle">⭐ دڵخوازەکان & مێژوو</h3>
+        <button id="clearHistoryBtn" style="background:#ef4444; font-size:0.8rem; padding:6px 12px;" data-i18n="clearHistoryBtn">سڕینەوە</button>
       </div>
       <div id="listsContainer" style="margin-top:15px;">
-        <h4 style="color:#f59e0b; margin-bottom:5px;">دڵخوازەکان</h4>
+        <h4 style="color:#f59e0b; margin-bottom:5px;" data-i18n="favSubtitle">دڵخوازەکان</h4>
         <ul id="favoritesList" style="margin-bottom:15px;"></ul>
-        <h4 style="color:#64748b; margin-bottom:5px;">مێژوو</h4>
+        <h4 style="color:#64748b; margin-bottom:5px;" data-i18n="histSubtitle">مێژوو</h4>
         <ul id="historyList"></ul>
       </div>
     </div>
@@ -311,13 +320,13 @@
   <div id="aiModal">
     <div class="modal-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <h2>🤖 یاریدەری زیرەک</h2>
+        <h2 data-i18n="aiModalTitle">🤖 یاریدەری زیرەک</h2>
         <button id="closeModalBtn" class="icon-btn" style="background:#ef4444; color:white;">✖</button>
       </div>
       <div id="aiChatLog" style="height:350px; overflow-y:auto; background:var(--secondary-bg); padding:20px; border-radius:20px; margin-bottom:20px; display:flex; flex-direction:column; gap:10px;"></div>
       <div style="display:flex; gap:10px;">
-        <input type="text" id="aiPrompt" placeholder="پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان..." style="flex:1; padding:15px; border-radius:20px; border:1px solid var(--border-color); background:var(--secondary-bg); color:var(--text-color);">
-        <button id="sendAiBtn" style="background:#8b5cf6;">ناردن</button>
+        <input type="text" id="aiPrompt" placeholder="پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان..." data-i18n-ph="aiPromptPlaceholder" style="flex:1; padding:15px; border-radius:20px; border:1px solid var(--border-color); background:var(--secondary-bg); color:var(--text-color);">
+        <button id="sendAiBtn" style="background:#8b5cf6;" data-i18n="sendAiBtn">ناردن</button>
       </div>
     </div>
   </div>
@@ -331,13 +340,137 @@
 (function() {
   console.log("🚀 Blvertaling Initialized");
 
+  // ======================= UI LANGUAGE SYSTEM =======================
+  const uiTranslations = {
+    ckb: {
+      badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
+      darkModeBtn: "🌙 تاریک/ڕووناک",
+      sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
+      targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
+      chars: "پیت",
+      speechInputBtn: "🎤 قسەکردن",
+      favoriteBtn: "⭐ دڵخواز",
+      aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
+      ocrImageBtn: "📷 وەرگێڕانی وێنە",
+      dictTitle: "📖 فەرهەنگ و هاوواتا",
+      dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
+      lookupBtn: "گەڕان",
+      favHistTitle: "⭐ دڵخوازەکان & مێژوو",
+      clearHistoryBtn: "سڕینەوە",
+      favSubtitle: "دڵخوازەکان",
+      histSubtitle: "مێژوو",
+      aiModalTitle: "🤖 یاریدەری زیرەک",
+      aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
+      sendAiBtn: "ناردن",
+      dir: "rtl"
+    },
+    ku: {
+      badgeText: "🔥 Lezgîntirîn wergera belaş 🔥",
+      darkModeBtn: "🌙 Tarî/Rohn",
+      sourcePlaceholder: "Ji bo wergerandinê li vir binivîse...",
+      targetPlaceholder: "Werger wê li vir xuya bibe...",
+      chars: "tîp",
+      speechInputBtn: "🎤 Axaftin",
+      favoriteBtn: "⭐ Bijare",
+      aiChatBtn: "🤖 Pirs û Bersivên Zîrek",
+      ocrImageBtn: "📷 Wergera Wêneyê",
+      dictTitle: "📖 Ferheng û Hevmane",
+      dictPlaceholder: "Peyvek bi Îngilîzî binivîse...",
+      lookupBtn: "Lêgerîn",
+      favHistTitle: "⭐ Bijare & Dîrok",
+      clearHistoryBtn: "Jêbirin",
+      favSubtitle: "Bijare",
+      histSubtitle: "Dîrok",
+      aiModalTitle: "🤖 Alîkarê Zîrek",
+      aiPromptPlaceholder: "Pirsek derbarê peyv an rêzimanê binivîse...",
+      sendAiBtn: "Şandin",
+      dir: "ltr"
+    },
+    en: {
+      badgeText: "🔥 Fastest Free Translation 🔥",
+      darkModeBtn: "🌙 Dark/Light",
+      sourcePlaceholder: "Type here to translate...",
+      targetPlaceholder: "Translation will appear here...",
+      chars: "chars",
+      speechInputBtn: "🎤 Speak",
+      favoriteBtn: "⭐ Favorite",
+      aiChatBtn: "🤖 Smart AI Q&A",
+      ocrImageBtn: "📷 Image Translation",
+      dictTitle: "📖 Dictionary & Synonyms",
+      dictPlaceholder: "Type a word in English...",
+      lookupBtn: "Search",
+      favHistTitle: "⭐ Favorites & History",
+      clearHistoryBtn: "Clear",
+      favSubtitle: "Favorites",
+      histSubtitle: "History",
+      aiModalTitle: "🤖 Smart Assistant",
+      aiPromptPlaceholder: "Ask a question about words or grammar...",
+      sendAiBtn: "Send",
+      dir: "ltr"
+    },
+    nl: {
+      badgeText: "🔥 Snelste Gratis Vertaling 🔥",
+      darkModeBtn: "🌙 Donker/Licht",
+      sourcePlaceholder: "Typ hier om te vertalen...",
+      targetPlaceholder: "Vertaling verschijnt hier...",
+      chars: "tekens",
+      speechInputBtn: "🎤 Spreken",
+      favoriteBtn: "⭐ Favoriet",
+      aiChatBtn: "🤖 Slimme AI Q&A",
+      ocrImageBtn: "📷 Foto Vertaling",
+      dictTitle: "📖 Woordenboek & Synoniemen",
+      dictPlaceholder: "Typ een Engels woord...",
+      lookupBtn: "Zoeken",
+      favHistTitle: "⭐ Favorieten & Geschiedenis",
+      clearHistoryBtn: "Wissen",
+      favSubtitle: "Favorieten",
+      histSubtitle: "Geschiedenis",
+      aiModalTitle: "🤖 Slimme Assistent",
+      aiPromptPlaceholder: "Stel een vraag over woorden of grammatica...",
+      sendAiBtn: "Verzenden",
+      dir: "ltr"
+    }
+  };
+
+  let currentUILang = localStorage.getItem('blv_ui_lang') || 'ckb';
+  const uiLangSelect = document.getElementById('uiLangSelect');
+  uiLangSelect.value = currentUILang;
+
+  function updateUILanguage() {
+    const langData = uiTranslations[currentUILang];
+    document.body.dir = langData.dir;
+    
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if(langData[key]) el.innerText = langData[key];
+    });
+
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      if(langData[key]) el.placeholder = langData[key];
+    });
+
+    // Update char counter specific
+    let len = document.getElementById('sourceText').value.length;
+    document.getElementById('charCounter').innerText = `${len} ${langData.chars}`;
+  }
+
+  uiLangSelect.addEventListener('change', (e) => {
+    currentUILang = e.target.value;
+    localStorage.setItem('blv_ui_lang', currentUILang);
+    updateUILanguage();
+  });
+  
+  // Apply language on start
+  updateUILanguage();
+  // ==================================================================
+
   const langNames = {
     auto: "ئۆتۆماتیکی", NL: "هۆڵەندی", EN: "ئینگلیزی", KU: "کورمانجی",
     CKB: "سۆرانی", TR: "تورکی", DE: "ئەڵمانی", FR: "فەڕەنسی",
     ES: "ئیسپانی", AR: "عەرەبی", FA: "فارسی"
   };
 
-  // OPGELOST: CKB (Sorani) correct toegewezen in plaats van alles naar "ku" (Kurmanji) te sturen
   function normalizeLang(lang) {
     if (lang === "CKB") return "ckb"; 
     if (lang === "KU") return "ku";
@@ -345,13 +478,11 @@
     return lang.toLowerCase();
   }
 
-  // OPGELOST: Robuuste API-afhandeling (CORS errors en fallbacks)
   window.translateText = async (text, sourceLang, targetLang) => {
     if (!text.trim()) return "";
     const srcNorm = normalizeLang(sourceLang);
     const tgtNorm = normalizeLang(targetLang);
     
-    // Poging 1: Google Translate API (Meest stabiel voor Koerdische talen)
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${srcNorm}&tl=${tgtNorm}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
@@ -364,7 +495,6 @@
       console.warn("Google translate mislukt, proberen met DeepL...", e); 
     }
     
-    // Poging 2: DeepLX API als fallback (voor voornamelijk Europese talen)
     if(sourceLang !== 'auto') {
       const endpoints = [
         "https://deeplx.ache.workers.dev/translate",
@@ -394,7 +524,6 @@
       }
     }
     
-    // Foutmelding als beide API's down of geblokkeerd zijn
     return `[کێشە لە سێرڤەر - Fout bij verbinding met vertaalserver]`;
   };
 
@@ -407,16 +536,14 @@
     setTimeout(() => { toast.style.opacity = '0'; setTimeout(()=>toast.remove(), 400); }, duration);
   };
 
-  // Dark/Light Mode
   if (localStorage.getItem('blv_dark') === 'dark') document.body.classList.add('dark');
   document.getElementById('darkModeToggle').onclick = () => {
     document.body.classList.toggle('dark');
     let isDark = document.body.classList.contains('dark');
     localStorage.setItem('blv_dark', isDark ? 'dark' : 'light');
-    window.showToast(isDark ? '🌙 دۆخی تاریک چالاک کرا' : '☀️ دۆخی ڕووناک چالاک کرا');
+    window.showToast(isDark ? '🌙' : '☀️');
   };
 
-  // DOM Elements
   const sourceLang = document.getElementById('sourceLang');
   const targetLang = document.getElementById('targetLang');
   const sourceText = document.getElementById('sourceText');
@@ -431,32 +558,30 @@
     localStorage.setItem('trans_history', JSON.stringify(history));
     localStorage.setItem('trans_favorites', JSON.stringify(favorites));
     
-    // Render History
     const historyList = document.getElementById('historyList');
     historyList.innerHTML = history.length ? history.slice(0,10).map(item => `
       <li>
         <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${item.src.substring(0,30)}...</span></div>
         <button class="icon-btn restore-history" data-src="${escapeHtml(item.src)}" data-tgt="${escapeHtml(item.tgt)}" data-sl="${item.srcLang}" data-tl="${item.tgtLang}" style="width:35px; height:35px;">↺</button>
       </li>
-    `).join('') : '<li><span style="color:#64748b;">هیچ مێژوویەک نییە</span></li>';
+    `).join('') : `<li><span style="color:#64748b;">-</span></li>`;
 
-    // Render Favorites
     const favList = document.getElementById('favoritesList');
     favList.innerHTML = favorites.length ? favorites.map((item, idx) => `
       <li>
         <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${item.src.substring(0,30)}...</span></div>
         <button class="icon-btn delFav" data-idx="${idx}" style="color:#ef4444; width:35px; height:35px;">✖</button>
       </li>
-    `).join('') : '<li><span style="color:#64748b;">هیچ دڵخوازێک نییە</span></li>';
+    `).join('') : `<li><span style="color:#64748b;">-</span></li>`;
 
     document.querySelectorAll('.restore-history').forEach(btn => btn.onclick = (e) => {
       sourceText.value = btn.dataset.src; targetText.value = btn.dataset.tgt;
       sourceLang.value = btn.dataset.sl; targetLang.value = btn.dataset.tl;
-      charCounter.innerText = `${sourceText.value.length} پیت`;
-      window.showToast('✅ دەقەکە هێنرایەوە');
+      charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
+      window.showToast('✅');
     });
     document.querySelectorAll('.delFav').forEach(btn => btn.onclick = (e) => {
-      favorites.splice(btn.dataset.idx, 1); updateLists(); window.showToast('🗑️ لە دڵخوازان سڕایەوە');
+      favorites.splice(btn.dataset.idx, 1); updateLists(); window.showToast('🗑️');
     });
   }
 
@@ -469,20 +594,19 @@
     try {
       let translated = await window.translateText(src, sourceLang.value, targetLang.value);
       targetText.value = translated;
-      void targetText.offsetWidth; // trigger reflow
+      void targetText.offsetWidth; 
       targetText.classList.add('fade-update');
       
-      // Update history
       if(!history.length || history[0].src !== src) {
         history.unshift({ src, tgt: translated, srcLang: sourceLang.value, tgtLang: targetLang.value });
         if (history.length > 20) history.pop();
         updateLists();
       }
-    } catch(e) { targetText.value = 'هەڵە لە وەرگێڕان...'; }
+    } catch(e) { targetText.value = '...'; }
   }
 
   sourceText.addEventListener('input', () => {
-    charCounter.innerText = `${sourceText.value.length} پیت`;
+    charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(performTranslation, 600);
   });
@@ -490,46 +614,44 @@
   [sourceLang, targetLang].forEach(el => el.addEventListener('change', performTranslation));
 
   document.getElementById('swapLangs').addEventListener('click', () => {
-    if(sourceLang.value === 'auto') { window.showToast('⚠️ ناتوانیت ئۆتۆماتیکی پێچەوانە بکەیتەوە'); return; }
+    if(sourceLang.value === 'auto') { window.showToast('⚠️'); return; }
     [sourceLang.value, targetLang.value] = [targetLang.value, sourceLang.value];
     [sourceText.value, targetText.value] = [targetText.value, sourceText.value];
     performTranslation();
   });
 
-  // Action Buttons
   document.getElementById('copyTargetBtn').onclick = () => {
     navigator.clipboard.writeText(targetText.value);
-    window.showToast('📋 کۆپی کرا!');
+    window.showToast('📋');
   };
 
   document.getElementById('favoriteBtn').onclick = () => {
     if (!sourceText.value.trim() || !targetText.value.trim()) return;
     favorites.unshift({ src: sourceText.value, tgt: targetText.value, srcLang: sourceLang.value, tgtLang: targetLang.value });
     updateLists();
-    window.showToast('⭐ زیاد کرا بۆ دڵخوازەکان');
+    window.showToast('⭐');
   };
 
   document.getElementById('clearSourceBtn').onclick = () => {
     sourceText.value = ''; targetText.value = '';
-    charCounter.innerText = '0 پیت';
+    charCounter.innerText = `0 ${uiTranslations[currentUILang].chars}`;
   };
 
   document.getElementById('clearHistoryBtn').onclick = () => {
-    history = []; updateLists(); window.showToast('🗑️ مێژوو پاک کرایەوە');
+    history = []; updateLists(); window.showToast('🗑️');
   };
 
   document.getElementById('shareBtn').onclick = async () => {
     let text = targetText.value.trim();
-    if(!text) return window.showToast('⚠️ هیچ دەقێک نییە بۆ بڵاوکردنەوە');
+    if(!text) return window.showToast('⚠️');
     if (navigator.share) {
       try { await navigator.share({ title: 'Blvertaling', text: text }); } 
       catch(e) { console.log(e); }
     } else {
-      window.showToast('⚠️ براوزەرەکەت پشتگیری بڵاوکردنەوە ناکات');
+      window.showToast('⚠️');
     }
   };
 
-  // Continuous Speech Input
   const speechInputBtn = document.getElementById('speechInputBtn');
   let isRecording = false;
   let recognition;
@@ -542,9 +664,9 @@
     
     recognition.onstart = () => {
       isRecording = true;
-      speechInputBtn.innerHTML = '🛑 وەستاندن';
+      speechInputBtn.innerHTML = '🛑';
       speechInputBtn.style.background = '#ef4444';
-      window.showToast('🎤 قسە بکە، گوێم لێتە...');
+      window.showToast('🎤...');
     };
     
     recognition.onresult = (event) => {
@@ -554,12 +676,12 @@
       }
       if(finalTranscript) {
         sourceText.value += (sourceText.value ? ' ' : '') + finalTranscript;
-        charCounter.innerText = `${sourceText.value.length} پیت`;
+        charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
         performTranslation();
       }
     };
     
-    recognition.onerror = (e) => { window.showToast('⚠️ هەڵە لە مایکرۆفۆن'); stopRecording(); };
+    recognition.onerror = (e) => { window.showToast('⚠️'); stopRecording(); };
     recognition.onend = () => { if(isRecording) recognition.start(); else stopRecording(); };
   } else {
     speechInputBtn.style.display = 'none';
@@ -567,14 +689,14 @@
 
   function stopRecording() {
     isRecording = false;
-    speechInputBtn.innerHTML = '🎤 قسەکردن';
+    speechInputBtn.innerHTML = uiTranslations[currentUILang].speechInputBtn;
     speechInputBtn.style.background = '#10b981';
     if(recognition) recognition.stop();
   }
 
   speechInputBtn.onclick = () => {
     if(!recognition) return;
-    if(isRecording) { isRecording = false; recognition.stop(); window.showToast('🛑 مایکرۆفۆن وەستێنرا'); } 
+    if(isRecording) { isRecording = false; recognition.stop(); window.showToast('🛑'); } 
     else {
       let langCode = sourceLang.value === 'CKB' ? 'ckb' : (sourceLang.value === 'KU' ? 'ku' : (sourceLang.value === 'NL' ? 'nl-NL' : 'en-US'));
       recognition.lang = langCode;
@@ -582,7 +704,6 @@
     }
   };
 
-  // Text-to-Speech Output
   document.getElementById('speechOutputBtn').onclick = () => {
     let text = targetText.value;
     if (!text) return;
@@ -593,12 +714,11 @@
     window.speechSynthesis.speak(utterance);
   };
 
-  // Dictionary API
   document.getElementById('lookupWordBtn').onclick = async () => {
     let word = document.getElementById('dictionaryWord').value.trim();
     let resDiv = document.getElementById('dictionaryResult');
     if (!word) return;
-    resDiv.innerHTML = '⏳ بەدوایدا دەگەڕێم...';
+    resDiv.innerHTML = '⏳...';
     try {
       let res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
       if (res.ok) {
@@ -607,18 +727,17 @@
         if(defs) {
           resDiv.innerHTML = `<strong>${word}</strong>:<br><ul>` + defs.slice(0,3).map(d => `<li style="padding:8px; margin:5px 0; font-size:0.9rem;">- ${d.definition}</li>`).join('') + `</ul>`;
         }
-      } else resDiv.innerHTML = `<span style="color:#ef4444;">⚠️ هیچ واتایەک بۆ "${word}" نەدۆزرایەوە.</span>`;
-    } catch(e) { resDiv.innerHTML = 'هەڵە لە هێڵی ئینتەرنێت'; }
+      } else resDiv.innerHTML = `<span style="color:#ef4444;">⚠️</span>`;
+    } catch(e) { resDiv.innerHTML = '⚠️'; }
   };
 
-  // AI Modal Actions
   const aiModal = document.getElementById('aiModal');
   const aiChatLog = document.getElementById('aiChatLog');
   const aiPrompt = document.getElementById('aiPrompt');
   
   document.getElementById('aiChatBtn').onclick = () => {
     aiModal.style.display = 'flex';
-    if(!aiChatLog.innerHTML) aiChatLog.innerHTML = '<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖 سڵاو! چۆن دەتوانم یارمەتیت بدەم لە ڕێزمان یان واتای وشەکان؟</div>';
+    if(!aiChatLog.innerHTML) aiChatLog.innerHTML = `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖</div>`;
   };
   
   document.getElementById('closeModalBtn').onclick = () => aiModal.style.display = 'none';
@@ -630,14 +749,12 @@
     aiPrompt.value = '';
     
     setTimeout(() => {
-      let answer = `💡 دەتوانیت لە بەشی "فەرهەنگ" بەدوای ئەمەدا بگەڕێیت، یان ڕستەکە بە شێوەیەکی سادەتر بنووسە بۆ وەرگێڕانێکی دروستتر.`;
-      if(q.includes('واتا') || q.includes('مانا')) answer = `بۆ زانینی واتای دروست، تکایە تەنها یەک وشە لە بەشی فەرهەنگ بنووسە.`;
+      let answer = `💡`;
       aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start; max-width:80%; border: 1px solid var(--border-color);">🤖 ${answer}</div>`;
       aiChatLog.scrollTop = aiChatLog.scrollHeight;
     }, 800);
   };
 
-  // OCR (Tesseract.js)
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -649,23 +766,23 @@
   }
 
   document.getElementById('ocrImageBtn').onclick = async () => {
-    window.showToast('⏳ تکایە چاوەڕێبە تا سیستەمی وێنە کارا دەبێت...');
+    window.showToast('⏳...');
     await loadTesseract();
     let input = document.createElement('input');
     input.type = 'file'; input.accept = 'image/*';
     input.onchange = async (e) => {
       let file = e.target.files[0];
       if (!file) return;
-      window.showToast('📷 دەقەکە لە وێنەکەوە دەخوێنرێتەوە...');
+      window.showToast('📷...');
       let img = new Image();
       img.src = URL.createObjectURL(file);
       img.onload = async () => {
         let result = await window.Tesseract.recognize(img, 'eng+nld+kur', { logger: m => {} });
         sourceText.value = result.data.text;
-        charCounter.innerText = `${sourceText.value.length} پیت`;
+        charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
         performTranslation();
         URL.revokeObjectURL(img.src);
-        window.showToast('✅ دەقەکە بە سەرکەوتوویی خرایە ناو بۆکسەکە!');
+        window.showToast('✅');
       };
     };
     input.click();

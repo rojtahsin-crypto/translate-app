@@ -7,6 +7,13 @@
 // Character Counter, Kurdish Flag & Animations.
 // =====================================================
 
+// ======================= CONFIGURATION =======================
+const CONFIG = {
+    GEMINI_API_KEY: "YOUR_GEMINI_API_KEY", // Note: Best practice is to move this to a backend eventually
+    DEEPL_WORKER_URL: "https://deeplx.ache.workers.dev/translate",
+    TESSERACT_CDN: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"
+};
+
 // ======================= GLOBAL STATE =======================
 let currentSourceText = "";
 let currentTargetText = "";
@@ -18,6 +25,7 @@ let continuousFinalTranscript = "";
 let currentEngine = "deepl";
 let historyList = [];
 let favoritesList = [];
+let isTesseractReady = false;
 
 // DOM Elements
 const sourceTextEl = document.getElementById("sourceText");
@@ -51,8 +59,8 @@ const aiAnswerArea = document.getElementById("aiAnswerArea");
 
 // ======================= INITIALIZATION =======================
 function initUI() {
-    if(sourceTextEl) sourceTextEl.placeholder = "Type here to translate / Typ hier om te vertalen";
-    if(targetTextEl) targetTextEl.placeholder = "Translation will appear here...";
+    if (sourceTextEl) sourceTextEl.placeholder = "Type here to translate / Typ hier om te vertalen";
+    if (targetTextEl) targetTextEl.placeholder = "Translation will appear here...";
 }
 
 // ======================= UTILITIES =======================
@@ -65,11 +73,14 @@ function saveToLocalStorage() {
 function loadFromLocalStorage() {
     const savedHistory = localStorage.getItem("blvertaling_history");
     if (savedHistory) historyList = JSON.parse(savedHistory);
+    
     const savedFavs = localStorage.getItem("blvertaling_favorites");
     if (savedFavs) favoritesList = JSON.parse(savedFavs);
+    
     const darkModePref = localStorage.getItem("blvertaling_darkmode");
     if (darkModePref === "dark") document.body.classList.add("dark");
     else document.body.classList.remove("dark");
+    
     renderHistory();
     renderFavorites();
 }
@@ -77,8 +88,10 @@ function loadFromLocalStorage() {
 function updateLanguageUI() {
     const sourceLang = sourceLangSelect.value;
     const targetLang = targetLangSelect.value;
+    
     sourceFlagSpan.innerHTML = (sourceLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
     targetFlagSpan.innerHTML = (targetLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
+    
     sourceTextEl.dir = (sourceLang === "KU" || sourceLang === "AR") ? "rtl" : "ltr";
     targetTextEl.dir = (targetLang === "KU" || targetLang === "AR") ? "rtl" : "ltr";
 }
@@ -94,6 +107,10 @@ function triggerAnimation(element) {
         element.style.transition = 'opacity 0.3s ease';
         element.style.opacity = '1';
     }, 50);
+}
+
+function escapeHtml(str) {
+    return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 }
 
 // ======================= HISTORY & FAVORITES =======================
@@ -117,6 +134,7 @@ function renderHistory() {
             <button class="restore-history-btn" data-source="${escapeHtml(item.source)}" data-target="${escapeHtml(item.target)}" data-sourcelang="${item.sourceLang}" data-targetlang="${item.targetLang}">↺ Use</button>
         </li>
     `).join("");
+    
     document.querySelectorAll(".restore-history-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -150,6 +168,7 @@ function renderFavorites() {
             <button class="remove-fav-btn" data-idx="${idx}">❌</button>
         </li>
     `).join("");
+    
     document.querySelectorAll(".remove-fav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             favoritesList.splice(parseInt(btn.dataset.idx), 1);
@@ -159,18 +178,12 @@ function renderFavorites() {
     });
 }
 
-function escapeHtml(str) {
-    return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
-}
-
 // ======================= TRANSLATION CORE =======================
 async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            // کێشەکە لێرەدا بوو، لینکەکە گۆڕدرا بۆ لینکە ڕاستەکە
-            const YOUR_WORKER_URL = "https://deeplx.ache.workers.dev/translate";
-            const response = await fetch(YOUR_WORKER_URL, {
+            const response = await fetch(CONFIG.DEEPL_WORKER_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -199,19 +212,24 @@ async function triggerTranslation(force = false) {
     const sourceText = sourceTextEl.value;
     currentSourceText = sourceText;
     updateCharCounter();
+    
     if (!sourceText.trim()) {
         targetTextEl.value = "";
         currentTargetText = "";
         return;
     }
+    
     const sourceLang = sourceLangSelect.value;
     const targetLang = targetLangSelect.value;
     const engine = engineSelect.value;
+    
     triggerAnimation(targetTextEl);
     const translated = await translateText(sourceText, sourceLang, targetLang, engine);
+    
     targetTextEl.value = translated;
     currentTargetText = translated;
     addToHistory(sourceText, translated, sourceLang, targetLang);
+    
     if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
         fetchDictionary(sourceText.trim(), sourceLang);
     } else {
@@ -237,12 +255,19 @@ async function fetchDictionary(word, langCode) {
                     return;
                 }
             }
-        } catch(e) {}
+        } catch(e) {
+            console.error("Dictionary API error:", e);
+        }
     }
     dictionaryDiv.innerHTML = `📖 "${escapeHtml(word)}" — try selecting English for richer dictionary, or use AI Q&A.`;
 }
 
 // ======================= SPEECH (TTS & STT) =======================
+function mapLangToSpeech(langCode) {
+    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", AR: "ar-SA" };
+    return map[langCode] || "en-US";
+}
+
 function speakText(text, langCode) {
     if (!text.trim()) return;
     const utterance = new SpeechSynthesisUtterance(text);
@@ -253,14 +278,10 @@ function speakText(text, langCode) {
     window.speechSynthesis.speak(utterance);
 }
 
-function mapLangToSpeech(langCode) {
-    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", AR: "ar-SA" };
-    return map[langCode] || "en-US";
-}
-
 function startStandardSTT() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return alert("Browser does not support Speech Recognition.");
+    
     recognition = new SpeechRecognition();
     recognition.lang = sourceLangSelect.value === "auto" ? "en-US" : mapLangToSpeech(sourceLangSelect.value);
     recognition.onresult = (event) => {
@@ -273,6 +294,7 @@ function startStandardSTT() {
 function startContinuousSpeech() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return alert("Continuous speech requires Chrome/Edge.");
+    
     if (isContinuousListening) {
         if (continuousRecognition) continuousRecognition.stop();
         isContinuousListening = false;
@@ -281,11 +303,13 @@ function startContinuousSpeech() {
         continuousFinalTranscript = "";
         return;
     }
+    
     continuousRecognition = new SpeechRecognition();
     continuousRecognition.continuous = true;
     continuousRecognition.interimResults = true;
     continuousRecognition.lang = mapLangToSpeech(sourceLangSelect.value);
     continuousFinalTranscript = "";
+    
     continuousRecognition.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -293,14 +317,17 @@ function startContinuousSpeech() {
             else interim += event.results[i][0].transcript;
         }
         sourceTextEl.value = continuousFinalTranscript + interim;
+        
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => triggerTranslation(), 800);
     };
+    
     continuousRecognition.onerror = () => {
         isContinuousListening = false;
         continuousSpeechBtn.style.background = "";
         continuousSpeechBtn.innerText = "🎙️ Continuous mode";
     };
+    
     continuousRecognition.start();
     isContinuousListening = true;
     continuousSpeechBtn.style.background = "#ef4444";
@@ -327,24 +354,20 @@ async function handleImageTranslation() {
         alert("Please select an image first.");
         return;
     }
+    
     ocrResultArea.innerHTML = "⏳ OCR processing...";
+    
     if (!window.Tesseract) {
-        ocrResultArea.innerHTML = "⏳ Loading OCR library, please wait a moment and try again...";
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-        script.onload = () => {
-            ocrResultArea.innerHTML = "✅ OCR library ready. Please click Extract again.";
-        };
-        script.onerror = () => {
-            ocrResultArea.innerHTML = "❌ Failed to load OCR library. Please check your internet connection.";
-        };
-        document.head.appendChild(script);
+        ocrResultArea.innerHTML = "⏳ OCR library is still loading. Please try again in a few seconds.";
         return;
     }
+    
     try {
         const file = imageUpload.files[0];
         const extractedText = await performOCR(file);
+        
         ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}<br><br>`;
+        
         if (extractedText.trim()) {
             sourceTextEl.value = extractedText;
             updateCharCounter();
@@ -359,14 +382,13 @@ async function handleImageTranslation() {
 }
 
 // ======================= AI Q&A =======================
-const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; 
-
 async function aiQuery() {
     const query = aiQueryInput.value.trim();
     if (!query) {
         aiAnswerArea.innerHTML = "❓ Ask something about the translation, e.g., 'rewrite this formally'";
         return;
     }
+    
     const target = targetTextEl.value;
     const source = sourceTextEl.value;
     if (!target && !source) {
@@ -374,7 +396,7 @@ async function aiQuery() {
         return;
     }
 
-    if (GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
+    if (CONFIG.GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
         const lowerQuery = query.toLowerCase();
         let response = "";
         if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way")) {
@@ -392,7 +414,7 @@ async function aiQuery() {
 
     try {
         const prompt = `You are a helpful translation assistant. The user asked: "${query}". The original text is: "${source}". The current translation is: "${target}". Answer the user's question about this translation concisely and helpfully.`;
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`, {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${CONFIG.GEMINI_API_KEY}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -407,74 +429,116 @@ async function aiQuery() {
 }
 
 // ======================= EVENT LISTENERS =======================
-sourceTextEl.addEventListener("input", () => {
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => triggerTranslation(), 400);
-    updateCharCounter();
-});
-sourceLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
-targetLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
-engineSelect.addEventListener("change", () => triggerTranslation());
-swapBtn.addEventListener("click", () => {
-    const tempLang = sourceLangSelect.value;
-    sourceLangSelect.value = targetLangSelect.value;
-    targetLangSelect.value = tempLang;
-    updateLanguageUI();
-    const tempText = sourceTextEl.value;
-    sourceTextEl.value = targetTextEl.value;
-    targetTextEl.value = tempText;
-    triggerAnimation(sourceTextEl);
-    triggerAnimation(targetTextEl);
-    triggerTranslation();
-});
-copyBtn.addEventListener("click", () => {
-    if (targetTextEl.value) {
-        navigator.clipboard.writeText(targetTextEl.value);
-        alert("✅ Text Copied!");
-    }
-});
-clearBtn.addEventListener("click", () => {
-    sourceTextEl.value = "";
-    targetTextEl.value = "";
-    currentSourceText = "";
-    currentTargetText = "";
-    updateCharCounter();
-});
-
-shareBtn.addEventListener("click", async () => {
-    if (targetTextEl.value && navigator.share) {
-        try {
-            await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
-        } catch (error) {
-            console.log("Error sharing:", error);
-        }
-    } else {
-        alert("Sharing not supported on this browser.");
-    }
-});
-
-ttsBtn.addEventListener("click", () => speakText(targetTextEl.value, targetLangSelect.value));
-sttBtn.addEventListener("click", startStandardSTT);
-continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
-darkModeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    saveToLocalStorage();
-});
-favoriteSaveBtn.addEventListener("click", addToFavorites);
-clearHistoryBtn.addEventListener("click", () => { historyList = []; saveToLocalStorage(); renderHistory(); });
-clearFavoritesBtn.addEventListener("click", () => { favoritesList = []; saveToLocalStorage(); renderFavorites(); });
-ocrTranslateBtn.addEventListener("click", handleImageTranslation);
-askAiBtn.addEventListener("click", aiQuery);
-
-// Preload Tesseract
-if (typeof window.Tesseract === "undefined") {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    script.onload = () => console.log("Tesseract ready for OCR");
-    document.head.appendChild(script);
+if (sourceTextEl) {
+    sourceTextEl.addEventListener("input", () => {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => triggerTranslation(), 400);
+        updateCharCounter();
+    });
 }
 
-// ======================= BOOTSTRAP =======================
+if (sourceLangSelect) sourceLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
+if (targetLangSelect) targetLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
+if (engineSelect) engineSelect.addEventListener("change", () => triggerTranslation());
+
+if (swapBtn) {
+    swapBtn.addEventListener("click", () => {
+        const tempLang = sourceLangSelect.value;
+        sourceLangSelect.value = targetLangSelect.value;
+        targetLangSelect.value = tempLang;
+        updateLanguageUI();
+        
+        const tempText = sourceTextEl.value;
+        sourceTextEl.value = targetTextEl.value;
+        targetTextEl.value = tempText;
+        
+        triggerAnimation(sourceTextEl);
+        triggerAnimation(targetTextEl);
+        triggerTranslation();
+    });
+}
+
+if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+        if (targetTextEl.value) {
+            navigator.clipboard.writeText(targetTextEl.value);
+            alert("✅ Text Copied!");
+        }
+    });
+}
+
+if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+        sourceTextEl.value = "";
+        targetTextEl.value = "";
+        currentSourceText = "";
+        currentTargetText = "";
+        updateCharCounter();
+    });
+}
+
+if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+        if (targetTextEl.value && navigator.share) {
+            try {
+                await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
+            } catch (error) {
+                console.log("Error sharing:", error);
+            }
+        } else {
+            alert("Sharing not supported on this browser.");
+        }
+    });
+}
+
+if (ttsBtn) ttsBtn.addEventListener("click", () => speakText(targetTextEl.value, targetLangSelect.value));
+if (sttBtn) sttBtn.addEventListener("click", startStandardSTT);
+if (continuousSpeechBtn) continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
+
+if (darkModeToggle) {
+    darkModeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        saveToLocalStorage();
+    });
+}
+
+if (favoriteSaveBtn) favoriteSaveBtn.addEventListener("click", addToFavorites);
+
+if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener("click", () => { 
+        historyList = []; 
+        saveToLocalStorage(); 
+        renderHistory(); 
+    });
+}
+
+if (clearFavoritesBtn) {
+    clearFavoritesBtn.addEventListener("click", () => { 
+        favoritesList = []; 
+        saveToLocalStorage(); 
+        renderFavorites(); 
+    });
+}
+
+if (ocrTranslateBtn) ocrTranslateBtn.addEventListener("click", handleImageTranslation);
+if (askAiBtn) askAiBtn.addEventListener("click", aiQuery);
+
+// ======================= BOOTSTRAP / PRELOADERS =======================
+// Preload Tesseract safely
+if (typeof window.Tesseract === "undefined") {
+    const script = document.createElement("script");
+    script.src = CONFIG.TESSERACT_CDN;
+    script.onload = () => {
+        console.log("Tesseract ready for OCR");
+        isTesseractReady = true;
+    };
+    script.onerror = () => console.error("Failed to load Tesseract JS.");
+    document.head.appendChild(script);
+} else {
+    isTesseractReady = true;
+}
+
+// Initialize UI
 initUI();
 loadFromLocalStorage();
 updateLanguageUI();
