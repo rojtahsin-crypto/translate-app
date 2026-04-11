@@ -188,19 +188,37 @@ async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            const response = await fetch("https://deeplx.owo.network/translate", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    text: text,
-                    source_lang: sourceLang === "auto" ? "auto" : sourceLang.toUpperCase(),
-                    target_lang: targetLang.toUpperCase()
-                })
-            });
-            if (!response.ok) throw new Error("DeepL API error");
-            const data = await response.json();
-            return data.data || data.translations?.[0]?.text || "";
+            // Lijst van werkende DeepLX endpoints (fallback)
+            const endpoints = [
+                "https://deeplx.owo.network/translate",
+                "https://deeplx.missuo.ru/translate",
+                "https://api.deeplx.org/translate"
+            ];
+            let lastError = null;
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            text: text,
+                            source_lang: sourceLang === "auto" ? "auto" : sourceLang.toUpperCase(),
+                            target_lang: targetLang.toUpperCase()
+                        })
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const translated = data.data || data.translations?.[0]?.text;
+                    if (translated) return translated;
+                    else throw new Error("Geen vertaling in response");
+                } catch (err) {
+                    lastError = err;
+                    console.warn(`Endpoint ${endpoint} failed:`, err);
+                }
+            }
+            throw lastError || new Error("Alle DeepL endpoints faalden");
         } else {
+            // Google Translate (blijft hetzelfde)
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang === "auto" ? "auto" : sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
             const res = await fetch(url);
             const json = await res.json();
@@ -211,7 +229,7 @@ async function translateText(text, sourceLang, targetLang, engine) {
         }
     } catch (err) {
         console.error(err);
-        return "[Translation error]";
+        return "[Translation error - probeer Google Translate]";
     }
 }
 
@@ -350,13 +368,14 @@ function startContinuousSpeech() {
 async function performOCR(imageFile) {
     return new Promise((resolve, reject) => {
         if (!window.Tesseract) {
-            reject("Tesseract library not loaded. Please check internet and reload.");
+            reject("Tesseract is niet geladen. Kan geen OCR uitvoeren.");
             return;
         }
-        window.Tesseract.recognize(imageFile, 'eng+kur+ara+deu+fra+nld', {
+        window.Tesseract.recognize(imageFile, 'eng+kur+ara+nld+deu+fra', {
             logger: m => console.log(m)
         }).then(({ data: { text } }) => {
-            resolve(text);
+            if (!text || text.trim().length === 0) reject("Geen tekst gevonden in afbeelding");
+            else resolve(text);
         }).catch(reject);
     });
 }
@@ -388,27 +407,35 @@ async function handleImageTranslation() {
 async function aiQuery() {
     const query = aiQueryInput.value.trim();
     if (!query) {
-        aiAnswerArea.innerHTML = "❓ Ask something about the translation, e.g., 'rewrite this formally'";
+        aiAnswerArea.innerHTML = "❓ Stel een vraag over de vertaling, bijv. 'herschrijf dit formeel'";
         return;
     }
-    const lowerQuery = query.toLowerCase();
     const target = targetTextEl.value;
     const source = sourceTextEl.value;
     if (!target && !source) {
-        aiAnswerArea.innerHTML = "🤖 No translation available. Type something to translate first.";
+        aiAnswerArea.innerHTML = "🤖 Geen vertaling beschikbaar. Typ eerst iets om te vertalen.";
         return;
     }
-    let response = "";
-    if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way") || lowerQuery.includes("rephrase")) {
-        response = `✨ Rephrased version (simulated): "${escapeHtml(target)}" could also be expressed as: "${escapeHtml(target.split(" ").reverse().join(" "))}" — but I recommend using synonyms. For professional rephrasing, try changing tone.`;
-    } else if (lowerQuery.includes("formal")) {
-        response = `📌 Formal version: "${escapeHtml(target)}" can be written as: "It is recommended that ${target.toLowerCase()}" – adjust based on context.`;
-    } else if (lowerQuery.includes("meaning")) {
-        response = `📖 The meaning: "${escapeHtml(target)}" conveys the idea of the original text. Use dictionary for deeper word analysis.`;
-    } else {
-        response = `🤖 AI Insight: Based on your query, the translation seems accurate. Try to ask "rewrite informally" or "explain grammar".`;
+
+    const context = `Brontekst: "${source}"\nVertaling: "${target}"\nVraag: ${query}`;
+    aiAnswerArea.innerHTML = "⏳ AI denkt na...";
+
+    try {
+        const response = await fetch("https://api.devtoolbox.com/ai/gemini", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                prompt: `Je bent een behulpzame assistent. Beantwoord de vraag over de vertaling.\n${context}\nAntwoord in dezelfde taal als de vraag.`
+            })
+        });
+        if (!response.ok) throw new Error("AI API niet beschikbaar");
+        const data = await response.json();
+        const answer = data.response || data.answer || data.text || "Geen antwoord ontvangen.";
+        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${escapeHtml(answer)}`;
+    } catch (err) {
+        console.error(err);
+        aiAnswerArea.innerHTML = "⚠️ AI tijdelijk niet bereikbaar. Probeer later opnieuw of gebruik Google Translate engine.";
     }
-    aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${response}`;
 }
 
 // ======================= EVENT LISTENERS =======================
@@ -472,12 +499,22 @@ clearFavoritesBtn.addEventListener("click", () => {
 ocrTranslateBtn.addEventListener("click", handleImageTranslation);
 askAiBtn.addEventListener("click", aiQuery);
 
-// Load Tesseract dynamically if not present
+// Tesseract.js laden (zonder foutieve integrity)
 if (typeof window.Tesseract === "undefined") {
     const script = document.createElement("script");
     script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    script.onload = () => console.log("Tesseract ready for OCR");
+    script.crossOrigin = "anonymous";
+    script.onload = () => {
+        console.log("✅ Tesseract.js geladen");
+        if (ocrResultArea) ocrResultArea.innerHTML += "<br>✅ OCR is gereed.";
+    };
+    script.onerror = () => {
+        console.error("❌ Tesseract.js laad mislukt");
+        if (ocrResultArea) ocrResultArea.innerHTML = "⚠️ OCR niet geladen. Controleer je internetverbinding en herlaad de pagina.";
+    };
     document.head.appendChild(script);
+} else {
+    console.log("Tesseract.js was al geladen");
 }
 
 // Initialization
