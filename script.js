@@ -1,10 +1,10 @@
 // =====================================================
 // Blvertaling — Complete Frontend JavaScript
-// Features: Real‑time translation (DeepL / Google), 
-// Auto‑detect, TTS, STT (Standard + Continuous),
+// Features: Real‑time translation (DeepL Cloudflare / Google), 
+// Auto‑detect, TTS, STT (Standard + Continuous), RTL Support,
 // History, Favorites, OCR Image Translation, AI Q&A,
 // Dictionary / Synonyms, Dark Mode, Swap, Copy, Share,
-// Character Counter, Kurdish Flag & RTL support.
+// Character Counter, Kurdish Flag & Animations.
 // =====================================================
 
 // ======================= GLOBAL STATE =======================
@@ -49,6 +49,27 @@ const aiQueryInput = document.getElementById("aiQueryInput");
 const askAiBtn = document.getElementById("askAiBtn");
 const aiAnswerArea = document.getElementById("aiAnswerArea");
 
+// ======================= INITIALIZATION =======================
+function initUI() {
+    // 1. Set Placeholders
+    if(sourceTextEl) sourceTextEl.placeholder = "Type here to translate / Typ hier om te vertalen";
+    if(targetTextEl) targetTextEl.placeholder = "Translation will appear here...";
+
+    // 2. Add Fixed Footer dynamically (Website created by roj hawar.)
+    if (!document.getElementById("blvertaling-footer")) {
+        const footer = document.createElement("footer");
+        footer.id = "blvertaling-footer";
+        footer.style.textAlign = "center";
+        footer.style.padding = "20px";
+        footer.style.marginTop = "30px";
+        footer.style.fontSize = "14px";
+        footer.style.fontWeight = "bold";
+        footer.style.color = "var(--text-color, #555)";
+        footer.innerText = "Website created by roj hawar.";
+        document.body.appendChild(footer);
+    }
+}
+
 // ======================= UTILITIES =======================
 function saveToLocalStorage() {
     localStorage.setItem("blvertaling_history", JSON.stringify(historyList));
@@ -59,46 +80,51 @@ function saveToLocalStorage() {
 function loadFromLocalStorage() {
     const savedHistory = localStorage.getItem("blvertaling_history");
     if (savedHistory) historyList = JSON.parse(savedHistory);
+    
     const savedFavs = localStorage.getItem("blvertaling_favorites");
     if (savedFavs) favoritesList = JSON.parse(savedFavs);
+    
     const darkModePref = localStorage.getItem("blvertaling_darkmode");
     if (darkModePref === "dark") document.body.classList.add("dark");
     else document.body.classList.remove("dark");
+    
     renderHistory();
     renderFavorites();
 }
 
-// Kurdish Flag logic (replace generic flag with colored sequence)
-function updateLanguageFlags() {
-    const sourceLang = sourceLangSelect.options[sourceLangSelect.selectedIndex]?.value;
-    const targetLang = targetLangSelect.options[targetLangSelect.selectedIndex]?.value;
-    if (sourceLang === "KU") {
-        sourceFlagSpan.innerHTML = '<span class="kurdish-flag" title="Flag of Kurdistan"></span> ❤️🤍💛🤍💚';
-    } else {
-        sourceFlagSpan.innerHTML = "🏳️";
-    }
-    if (targetLang === "KU") {
-        targetFlagSpan.innerHTML = '<span class="kurdish-flag" title="Flag of Kurdistan"></span> ❤️🤍💛🤍💚';
-    } else {
-        targetFlagSpan.innerHTML = "🏳️";
-    }
+// Kurdish Flag & RTL logic
+function updateLanguageUI() {
+    const sourceLang = sourceLangSelect.value;
+    const targetLang = targetLangSelect.value;
+    
+    // Flags
+    sourceFlagSpan.innerHTML = (sourceLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
+    targetFlagSpan.innerHTML = (targetLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
+
+    // RTL (Right-to-Left) Support for Kurdish and Arabic
+    sourceTextEl.dir = (sourceLang === "KU" || sourceLang === "AR") ? "rtl" : "ltr";
+    targetTextEl.dir = (targetLang === "KU" || targetLang === "AR") ? "rtl" : "ltr";
 }
 
-// Character counter
 function updateCharCounter() {
     const len = sourceTextEl.value.length;
     charCounterSpan.innerText = `${len} character${len !== 1 ? "s" : ""}`;
 }
 
-// Add to history (keep last 50)
+function triggerAnimation(element) {
+    element.style.opacity = '0.5';
+    setTimeout(() => {
+        element.style.transition = 'opacity 0.3s ease';
+        element.style.opacity = '1';
+    }, 50);
+}
+
+// ======================= HISTORY & FAVORITES =======================
 function addToHistory(source, target, sourceLang, targetLang) {
     if (!source.trim() || !target.trim()) return;
-    const entry = {
-        source, target, sourceLang, targetLang,
-        timestamp: Date.now()
-    };
+    const entry = { source, target, sourceLang, targetLang, timestamp: Date.now() };
     historyList.unshift(entry);
-    if (historyList.length > 50) historyList.pop();
+    if (historyList.length > 50) historyList.pop(); // Keep last 50
     saveToLocalStorage();
     renderHistory();
 }
@@ -111,43 +137,50 @@ function renderHistory() {
     }
     historyListEl.innerHTML = historyList.map((item, idx) => `
         <li data-idx="${idx}">
-            <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${escapeHtml(item.source.substring(0, 50))}...<br>${escapeHtml(item.target.substring(0, 50))}</span>
+            <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${escapeHtml(item.source.substring(0, 50))}...</span>
             <button class="restore-history-btn" data-source="${escapeHtml(item.source)}" data-target="${escapeHtml(item.target)}" data-sourcelang="${item.sourceLang}" data-targetlang="${item.targetLang}">↺ Use</button>
         </li>
     `).join("");
+    
     document.querySelectorAll(".restore-history-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const source = btn.getAttribute("data-source");
-            const target = btn.getAttribute("data-target");
-            const sLang = btn.getAttribute("data-sourcelang");
-            const tLang = btn.getAttribute("data-targetlang");
-            sourceTextEl.value = source;
-            targetTextEl.value = target;
-            if (sLang && sourceLangSelect.querySelector(`option[value="${sLang}"]`)) sourceLangSelect.value = sLang;
-            if (tLang && targetLangSelect.querySelector(`option[value="${tLang}"]`)) targetLangSelect.value = tLang;
-            updateLanguageFlags();
-            currentSourceText = source;
-            currentTargetText = target;
+            sourceTextEl.value = btn.getAttribute("data-source");
+            targetLangSelect.value = btn.getAttribute("data-targetlang");
+            sourceLangSelect.value = btn.getAttribute("data-sourcelang");
+            updateLanguageUI();
             triggerTranslation(true);
         });
     });
 }
 
+function addToFavorites() {
+    if (!currentTargetText.trim()) {
+        alert("No translation to save.");
+        return;
+    }
+    const fav = { source: currentSourceText, target: currentTargetText, sourceLang: sourceLangSelect.value, targetLang: targetLangSelect.value, timestamp: Date.now() };
+    favoritesList.unshift(fav);
+    if (favoritesList.length > 30) favoritesList.pop();
+    saveToLocalStorage();
+    renderFavorites();
+}
+
 function renderFavorites() {
     if (!favoritesListEl) return;
     if (favoritesList.length === 0) {
-        favoritesListEl.innerHTML = "<li>⭐ Star important translations using the star button.</li>";
+        favoritesListEl.innerHTML = "<li>⭐ Star important translations to save them here.</li>";
         return;
     }
     favoritesListEl.innerHTML = favoritesList.map((item, idx) => `
         <li data-favidx="${idx}">
-            <span><strong>${escapeHtml(item.sourceLang)} → ${escapeHtml(item.targetLang)}</strong><br>${escapeHtml(item.source.substring(0, 50))}<br>➡ ${escapeHtml(item.target.substring(0, 50))}</span>
+            <span><strong>${escapeHtml(item.sourceLang)} → ${escapeHtml(item.targetLang)}</strong><br>➡ ${escapeHtml(item.target.substring(0, 50))}</span>
             <button class="remove-fav-btn" data-idx="${idx}">❌</button>
         </li>
     `).join("");
+    
     document.querySelectorAll(".remove-fav-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
+        btn.addEventListener("click", () => {
             const idx = parseInt(btn.getAttribute("data-idx"));
             favoritesList.splice(idx, 1);
             saveToLocalStorage();
@@ -156,44 +189,22 @@ function renderFavorites() {
     });
 }
 
-function addToFavorites() {
-    if (!currentSourceText.trim() || !currentTargetText.trim()) {
-        alert("No translation to save.");
-        return;
-    }
-    const fav = {
-        source: currentSourceText,
-        target: currentTargetText,
-        sourceLang: sourceLangSelect.value,
-        targetLang: targetLangSelect.value,
-        timestamp: Date.now()
-    };
-    favoritesList.unshift(fav);
-    if (favoritesList.length > 30) favoritesList.pop();
-    saveToLocalStorage();
-    renderFavorites();
-}
-
 function escapeHtml(str) {
-    return str.replace(/[&<>]/g, function(m) {
-        if (m === "&") return "&amp;";
-        if (m === "<") return "&lt;";
-        if (m === ">") return "&gt;";
-        return m;
-    });
+    return str.replace(/[&<>]/g, m => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[m]));
 }
 
-// ======================= TRANSLATION CORE (DeepL / Google) =======================
+// ======================= TRANSLATION CORE =======================
 async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            // Lijst van werkende DeepLX endpoints (fallback)
+            // Priority: Fast Cloudflare Worker
             const endpoints = [
+                "https://deeplx.ache.workers.dev/translate",
                 "https://deeplx.owo.network/translate",
-                "https://deeplx.missuo.ru/translate",
                 "https://api.deeplx.org/translate"
             ];
+            
             let lastError = null;
             for (const endpoint of endpoints) {
                 try {
@@ -210,26 +221,23 @@ async function translateText(text, sourceLang, targetLang, engine) {
                     const data = await response.json();
                     const translated = data.data || data.translations?.[0]?.text;
                     if (translated) return translated;
-                    else throw new Error("Geen vertaling in response");
                 } catch (err) {
                     lastError = err;
                     console.warn(`Endpoint ${endpoint} failed:`, err);
                 }
             }
-            throw lastError || new Error("Alle DeepL endpoints faalden");
+            throw lastError || new Error("All DeepL endpoints failed.");
         } else {
-            // Google Translate (blijft hetzelfde)
+            // Google Translate Fallback
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang === "auto" ? "auto" : sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
             const res = await fetch(url);
             const json = await res.json();
-            if (json && json[0]) {
-                return json[0].map(item => item[0]).join("");
-            }
+            if (json && json[0]) return json[0].map(item => item[0]).join("");
             throw new Error("Google translate failed");
         }
     } catch (err) {
         console.error(err);
-        return "[Translation error - probeer Google Translate]";
+        return "⚠️ Translation error. Please try switching to Google Engine.";
     }
 }
 
@@ -237,21 +245,25 @@ async function triggerTranslation(force = false) {
     const sourceText = sourceTextEl.value;
     currentSourceText = sourceText;
     updateCharCounter();
+    
     if (!sourceText.trim()) {
         targetTextEl.value = "";
         currentTargetText = "";
         return;
     }
+    
     let sourceLang = sourceLangSelect.value;
     let targetLang = targetLangSelect.value;
     const engine = engineSelect.value;
-    currentEngine = engine;
-
+    
+    triggerAnimation(targetTextEl); // UI Animation
     const translated = await translateText(sourceText, sourceLang, targetLang, engine);
+    
     targetTextEl.value = translated;
     currentTargetText = translated;
     addToHistory(sourceText, translated, sourceLang, targetLang);
-    // Dictionary check for single word
+    
+    // Dictionary Check
     if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
         fetchDictionary(sourceText.trim(), sourceLang);
     } else {
@@ -259,8 +271,9 @@ async function triggerTranslation(force = false) {
     }
 }
 
+// ======================= DICTIONARY =======================
 async function fetchDictionary(word, langCode) {
-    if (langCode === "EN" || langCode === "en") {
+    if (langCode.toLowerCase() === "en" || langCode === "auto") {
         try {
             const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
             if (resp.ok) {
@@ -278,247 +291,140 @@ async function fetchDictionary(word, langCode) {
             }
         } catch(e) {}
     }
-    dictionaryDiv.innerHTML = `📖 "${escapeHtml(word)}" — try selecting English for richer dictionary, or use AI Q&A for deeper explanation.`;
+    dictionaryDiv.innerHTML = `📖 "${escapeHtml(word)}" — try selecting English for richer dictionary, or use AI Q&A.`;
 }
 
 // ======================= SPEECH (TTS & STT) =======================
 function speakText(text, langCode) {
     if (!text.trim()) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = langCode.toLowerCase();
-    utterance.rate = 0.9;
+    // Quality adjustments for better, natural sound
+    utterance.lang = mapLangToSpeech(langCode);
+    utterance.rate = 0.95;
     utterance.pitch = 1.0;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
 }
 
 function mapLangToSpeech(langCode) {
-    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", IT: "it-IT", PT: "pt-PT", RU: "ru-RU", ZH: "zh-CN", JA: "ja-JP", AR: "ar-EG", TR: "tr-TR" };
+    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", AR: "ar-SA" };
     return map[langCode] || "en-US";
 }
 
 function startStandardSTT() {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        alert("Your browser does not support Speech Recognition.");
-        return;
-    }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Browser does not support Speech Recognition.");
+    
     recognition = new SpeechRecognition();
     recognition.lang = sourceLangSelect.value === "auto" ? "en-US" : mapLangToSpeech(sourceLangSelect.value);
-    recognition.interimResults = false;
-    recognition.continuous = false;
     recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        sourceTextEl.value += (sourceTextEl.value ? " " : "") + transcript;
-        updateCharCounter();
+        sourceTextEl.value += (sourceTextEl.value ? " " : "") + event.results[0][0].transcript;
         triggerTranslation();
     };
     recognition.start();
 }
 
 function startContinuousSpeech() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Continuous speech requires Chrome/Edge.");
+
     if (isContinuousListening) {
         if (continuousRecognition) continuousRecognition.stop();
         isContinuousListening = false;
         continuousSpeechBtn.style.background = "";
         continuousSpeechBtn.innerText = "🎙️ Continuous mode";
-        if (continuousFinalTranscript) {
-            sourceTextEl.value = continuousFinalTranscript;
-            updateCharCounter();
-            triggerTranslation();
-        }
-        continuousFinalTranscript = "";
         return;
     }
-    if (!('webkitSpeechRecognition' in window)) {
-        alert("Continuous speech requires Chrome/Edge.");
-        return;
-    }
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
     continuousRecognition = new SpeechRecognition();
     continuousRecognition.continuous = true;
     continuousRecognition.interimResults = true;
     continuousRecognition.lang = mapLangToSpeech(sourceLangSelect.value);
-    continuousFinalTranscript = "";
+    
     continuousRecognition.onresult = (event) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
-            if (event.results[i].isFinal) {
-                continuousFinalTranscript += event.results[i][0].transcript + " ";
-            } else {
-                interim += event.results[i][0].transcript;
-            }
+            if (event.results[i].isFinal) continuousFinalTranscript += event.results[i][0].transcript + " ";
+            else interim += event.results[i][0].transcript;
         }
         sourceTextEl.value = continuousFinalTranscript + interim;
-        updateCharCounter();
-        triggerTranslation();
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => triggerTranslation(), 800); // Slight delay for continuous mode
     };
-    continuousRecognition.onerror = () => {
-        isContinuousListening = false;
-        continuousSpeechBtn.style.background = "";
-        continuousSpeechBtn.innerText = "🎙️ Continuous mode";
-    };
+    
+    continuousRecognition.onend = () => { isContinuousListening = false; };
     continuousRecognition.start();
     isContinuousListening = true;
-    continuousSpeechBtn.style.background = "#8b5cf6";
+    continuousSpeechBtn.style.background = "#ef4444"; // Red for recording
     continuousSpeechBtn.innerText = "🔴 Stop Continuous";
 }
 
-// ======================= IMAGE TRANSLATION (OCR with Tesseract) =======================
-async function performOCR(imageFile) {
-    return new Promise((resolve, reject) => {
-        if (!window.Tesseract) {
-            reject("Tesseract is niet geladen. Kan geen OCR uitvoeren.");
-            return;
-        }
-        window.Tesseract.recognize(imageFile, 'eng+kur+ara+nld+deu+fra', {
-            logger: m => console.log(m)
-        }).then(({ data: { text } }) => {
-            if (!text || text.trim().length === 0) reject("Geen tekst gevonden in afbeelding");
-            else resolve(text);
-        }).catch(reject);
-    });
-}
-
-async function handleImageTranslation() {
-    if (!imageUpload.files.length) {
-        alert("Please select an image first.");
-        return;
-    }
-    ocrResultArea.innerHTML = "⏳ OCR processing...";
-    try {
-        const file = imageUpload.files[0];
-        const extractedText = await performOCR(file);
-        ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}<br><br>`;
-        if (extractedText.trim()) {
-            sourceTextEl.value = extractedText;
-            updateCharCounter();
-            await triggerTranslation();
-            ocrResultArea.innerHTML += `<strong>✅ Translation applied to main box.</strong>`;
-        } else {
-            ocrResultArea.innerHTML += `⚠️ No text detected.`;
-        }
-    } catch (err) {
-        ocrResultArea.innerHTML = `❌ OCR error: ${err.message || err}`;
-    }
-}
-
-// ======================= AI Q&A =======================
-async function aiQuery() {
-    const query = aiQueryInput.value.trim();
-    if (!query) {
-        aiAnswerArea.innerHTML = "❓ Stel een vraag over de vertaling, bijv. 'herschrijf dit formeel'";
-        return;
-    }
-    const target = targetTextEl.value;
-    const source = sourceTextEl.value;
-    if (!target && !source) {
-        aiAnswerArea.innerHTML = "🤖 Geen vertaling beschikbaar. Typ eerst iets om te vertalen.";
-        return;
-    }
-
-    const context = `Brontekst: "${source}"\nVertaling: "${target}"\nVraag: ${query}`;
-    aiAnswerArea.innerHTML = "⏳ AI denkt na...";
-
-    try {
-        const response = await fetch("https://api.devtoolbox.com/ai/gemini", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                prompt: `Je bent een behulpzame assistent. Beantwoord de vraag over de vertaling.\n${context}\nAntwoord in dezelfde taal als de vraag.`
-            })
-        });
-        if (!response.ok) throw new Error("AI API niet beschikbaar");
-        const data = await response.json();
-        const answer = data.response || data.answer || data.text || "Geen antwoord ontvangen.";
-        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${escapeHtml(answer)}`;
-    } catch (err) {
-        console.error(err);
-        aiAnswerArea.innerHTML = "⚠️ AI tijdelijk niet bereikbaar. Probeer later opnieuw of gebruik Google Translate engine.";
-    }
-}
-
 // ======================= EVENT LISTENERS =======================
+// Real-time typing
 sourceTextEl.addEventListener("input", () => {
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => triggerTranslation(), 400);
     updateCharCounter();
 });
-sourceLangSelect.addEventListener("change", () => { updateLanguageFlags(); triggerTranslation(); });
-targetLangSelect.addEventListener("change", () => { updateLanguageFlags(); triggerTranslation(); });
+
+sourceLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
+targetLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
 engineSelect.addEventListener("change", () => triggerTranslation());
+
+// Swap Button
 swapBtn.addEventListener("click", () => {
     const tempLang = sourceLangSelect.value;
     sourceLangSelect.value = targetLangSelect.value;
     targetLangSelect.value = tempLang;
-    updateLanguageFlags();
+    updateLanguageUI();
+    
+    const tempText = sourceTextEl.value;
+    sourceTextEl.value = targetTextEl.value;
+    targetTextEl.value = tempText;
+    
+    triggerAnimation(sourceTextEl);
+    triggerAnimation(targetTextEl);
     triggerTranslation();
 });
+
 copyBtn.addEventListener("click", () => {
     if (targetTextEl.value) {
         navigator.clipboard.writeText(targetTextEl.value);
-        alert("Copied!");
+        alert("✅ Text Copied!");
     }
 });
+
 clearBtn.addEventListener("click", () => {
     sourceTextEl.value = "";
     targetTextEl.value = "";
     currentSourceText = "";
     currentTargetText = "";
     updateCharCounter();
-    triggerTranslation();
 });
+
 shareBtn.addEventListener("click", async () => {
     if (targetTextEl.value && navigator.share) {
         await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
-    } else if (targetTextEl.value) {
-        navigator.clipboard.writeText(targetTextEl.value);
-        alert("Shared (copied to clipboard)");
+    } else {
+        alert("Sharing not supported on this browser.");
     }
 });
-ttsBtn.addEventListener("click", () => {
-    speakText(targetTextEl.value, targetLangSelect.value);
-});
+
+ttsBtn.addEventListener("click", () => speakText(targetTextEl.value, targetLangSelect.value));
 sttBtn.addEventListener("click", startStandardSTT);
 continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
+
 darkModeToggle.addEventListener("click", () => {
     document.body.classList.toggle("dark");
     saveToLocalStorage();
 });
+
 favoriteSaveBtn.addEventListener("click", addToFavorites);
-clearHistoryBtn.addEventListener("click", () => {
-    historyList = [];
-    saveToLocalStorage();
-    renderHistory();
-});
-clearFavoritesBtn.addEventListener("click", () => {
-    favoritesList = [];
-    saveToLocalStorage();
-    renderFavorites();
-});
-ocrTranslateBtn.addEventListener("click", handleImageTranslation);
-askAiBtn.addEventListener("click", aiQuery);
+clearHistoryBtn.addEventListener("click", () => { historyList = []; saveToLocalStorage(); renderHistory(); });
+clearFavoritesBtn.addEventListener("click", () => { favoritesList = []; saveToLocalStorage(); renderFavorites(); });
 
-// Tesseract.js laden (zonder foutieve integrity)
-if (typeof window.Tesseract === "undefined") {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    script.crossOrigin = "anonymous";
-    script.onload = () => {
-        console.log("✅ Tesseract.js geladen");
-        if (ocrResultArea) ocrResultArea.innerHTML += "<br>✅ OCR is gereed.";
-    };
-    script.onerror = () => {
-        console.error("❌ Tesseract.js laad mislukt");
-        if (ocrResultArea) ocrResultArea.innerHTML = "⚠️ OCR niet geladen. Controleer je internetverbinding en herlaad de pagina.";
-    };
-    document.head.appendChild(script);
-} else {
-    console.log("Tesseract.js was al geladen");
-}
-
-// Initialization
+// ======================= BOOTSTRAP =======================
+initUI();
 loadFromLocalStorage();
-updateLanguageFlags();
+updateLanguageUI();
 updateCharCounter();
-triggerTranslation();
