@@ -3,7 +3,7 @@
 // Features: Real‑time translation (DeepL Cloudflare / Google), 
 // Auto‑detect, TTS, STT (Standard + Continuous), RTL Support,
 // History, Favorites, OCR Image Translation, AI Q&A,
-// Dictionary / Synonyms, Dark Mode, Swap, Copy, Share,
+// Dictionary / Synonyms, Dark Mode, Swap, Copy, Share, Download,
 // Character Counter, Kurdish Flag & Animations.
 // =====================================================
 
@@ -36,6 +36,7 @@ const swapBtn = document.getElementById("swapLangBtn");
 const copyBtn = document.getElementById("copyTargetBtn");
 const clearBtn = document.getElementById("clearTextBtn");
 const shareBtn = document.getElementById("shareTargetBtn");
+const downloadBtn = document.getElementById("downloadBtn"); // NÛ ZÊDEKIRÎ: Download translation
 const ttsBtn = document.getElementById("textToSpeechBtn");
 const sttBtn = document.getElementById("speechToTextBtn");
 const continuousSpeechBtn = document.getElementById("continuousSpeechBtn");
@@ -65,9 +66,13 @@ function initUI() {
 
 // ======================= UTILITIES =======================
 function saveToLocalStorage() {
-    localStorage.setItem("blvertaling_history", JSON.stringify(historyList));
-    localStorage.setItem("blvertaling_favorites", JSON.stringify(favoritesList));
-    localStorage.setItem("blvertaling_darkmode", document.body.classList.contains("dark") ? "dark" : "light");
+    try {
+        localStorage.setItem("blvertaling_history", JSON.stringify(historyList));
+        localStorage.setItem("blvertaling_favorites", JSON.stringify(favoritesList));
+        localStorage.setItem("blvertaling_darkmode", document.body.classList.contains("dark") ? "dark" : "light");
+    } catch (e) {
+        console.warn("LocalStorage error (Quota exceeded?):", e);
+    }
 }
 
 function loadFromLocalStorage() {
@@ -86,22 +91,25 @@ function loadFromLocalStorage() {
 }
 
 function updateLanguageUI() {
+    if (!sourceLangSelect || !targetLangSelect) return;
     const sourceLang = sourceLangSelect.value;
     const targetLang = targetLangSelect.value;
     
-    sourceFlagSpan.innerHTML = (sourceLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
-    targetFlagSpan.innerHTML = (targetLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
+    if (sourceFlagSpan) sourceFlagSpan.innerHTML = (sourceLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
+    if (targetFlagSpan) targetFlagSpan.innerHTML = (targetLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
     
-    sourceTextEl.dir = (sourceLang === "KU" || sourceLang === "AR") ? "rtl" : "ltr";
-    targetTextEl.dir = (targetLang === "KU" || targetLang === "AR") ? "rtl" : "ltr";
+    if (sourceTextEl) sourceTextEl.dir = (sourceLang === "KU" || sourceLang === "AR" || sourceLang === "FA") ? "rtl" : "ltr";
+    if (targetTextEl) targetTextEl.dir = (targetLang === "KU" || targetLang === "AR" || targetLang === "FA") ? "rtl" : "ltr";
 }
 
 function updateCharCounter() {
+    if (!sourceTextEl || !charCounterSpan) return;
     const len = sourceTextEl.value.length;
     charCounterSpan.innerText = `${len} character${len !== 1 ? "s" : ""}`;
 }
 
 function triggerAnimation(element) {
+    if (!element) return;
     element.style.opacity = '0.5';
     setTimeout(() => {
         element.style.transition = 'opacity 0.3s ease';
@@ -110,12 +118,16 @@ function triggerAnimation(element) {
 }
 
 function escapeHtml(str) {
-    return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
+    if (!str) return "";
+    return str.toString().replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 }
 
 // ======================= HISTORY & FAVORITES =======================
 function addToHistory(source, target, sourceLang, targetLang) {
     if (!source.trim() || !target.trim()) return;
+    // Çewtiya dubarebûnê asteng dike (Prevent exact duplicates at the top)
+    if (historyList.length > 0 && historyList[0].source === source && historyList[0].target === target) return;
+    
     historyList.unshift({ source, target, sourceLang, targetLang, timestamp: Date.now() });
     if (historyList.length > 50) historyList.pop();
     saveToLocalStorage();
@@ -138,10 +150,10 @@ function renderHistory() {
     document.querySelectorAll(".restore-history-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            sourceTextEl.value = btn.dataset.source;
-            targetTextEl.value = btn.dataset.target;
-            sourceLangSelect.value = btn.dataset.sourcelang;
-            targetLangSelect.value = btn.dataset.targetlang;
+            if(sourceTextEl) sourceTextEl.value = btn.dataset.source;
+            if(targetTextEl) targetTextEl.value = btn.dataset.target;
+            if(sourceLangSelect) sourceLangSelect.value = btn.dataset.sourcelang;
+            if(targetLangSelect) targetLangSelect.value = btn.dataset.targetlang;
             updateLanguageUI();
             triggerTranslation(true);
         });
@@ -149,8 +161,14 @@ function renderHistory() {
 }
 
 function addToFavorites() {
-    if (!currentTargetText.trim()) return alert("No translation to save.");
-    favoritesList.unshift({ source: currentSourceText, target: currentTargetText, sourceLang: sourceLangSelect.value, targetLang: targetLangSelect.value, timestamp: Date.now() });
+    if (!currentTargetText || !currentTargetText.trim()) return alert("No translation to save.");
+    favoritesList.unshift({ 
+        source: currentSourceText, 
+        target: currentTargetText, 
+        sourceLang: sourceLangSelect ? sourceLangSelect.value : "auto", 
+        targetLang: targetLangSelect ? targetLangSelect.value : "en", 
+        timestamp: Date.now() 
+    });
     if (favoritesList.length > 30) favoritesList.pop();
     saveToLocalStorage();
     renderFavorites();
@@ -200,15 +218,17 @@ async function translateText(text, sourceLang, targetLang, engine) {
             const res = await fetch(url);
             const json = await res.json();
             if (json && json[0]) return json[0].map(item => item[0]).join("");
-            throw new Error("Google translate failed");
+            throw new Error("Google translate failed or returned invalid format");
         }
     } catch (err) {
-        console.error(err);
-        return "⚠️ Translation error. Please try switching to Google Engine.";
+        console.error("Translation Error:", err);
+        return "⚠️ Translation error. Please check your connection or switch the translation engine.";
     }
 }
 
 async function triggerTranslation(force = false) {
+    if (!sourceTextEl || !targetTextEl) return;
+    
     const sourceText = sourceTextEl.value;
     currentSourceText = sourceText;
     updateCharCounter();
@@ -216,12 +236,13 @@ async function triggerTranslation(force = false) {
     if (!sourceText.trim()) {
         targetTextEl.value = "";
         currentTargetText = "";
+        if (dictionaryDiv) dictionaryDiv.innerHTML = "";
         return;
     }
     
-    const sourceLang = sourceLangSelect.value;
-    const targetLang = targetLangSelect.value;
-    const engine = engineSelect.value;
+    const sourceLang = sourceLangSelect ? sourceLangSelect.value : "auto";
+    const targetLang = targetLangSelect ? targetLangSelect.value : "en";
+    const engine = engineSelect ? engineSelect.value : "deepl";
     
     triggerAnimation(targetTextEl);
     const translated = await translateText(sourceText, sourceLang, targetLang, engine);
@@ -230,25 +251,30 @@ async function triggerTranslation(force = false) {
     currentTargetText = translated;
     addToHistory(sourceText, translated, sourceLang, targetLang);
     
-    if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
-        fetchDictionary(sourceText.trim(), sourceLang);
-    } else {
-        dictionaryDiv.innerHTML = "✨ Enter a single word to see dictionary definitions & synonyms.";
+    // Fetch Dictionary for single words
+    if (dictionaryDiv) {
+        if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
+            fetchDictionary(sourceText.trim(), sourceLang);
+        } else {
+            dictionaryDiv.innerHTML = "✨ Enter a single word to see dictionary definitions & synonyms.";
+        }
     }
 }
 
 // ======================= DICTIONARY =======================
 async function fetchDictionary(word, langCode) {
+    if (!dictionaryDiv) return;
     if (langCode.toLowerCase() === "en" || langCode === "auto") {
         try {
             const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
             if (resp.ok) {
                 const data = await resp.json();
-                if (data && data[0]) {
+                if (data && data[0] && data[0].meanings) {
                     const meanings = data[0].meanings.slice(0, 2);
                     let html = `<strong>📘 Definitions:</strong><br>`;
                     meanings.forEach(m => {
-                        html += `<i>${m.partOfSpeech}</i>: ${m.definitions[0]?.definition || ""}<br>`;
+                        const def = m.definitions[0]?.definition || "No definition found.";
+                        html += `<i>${m.partOfSpeech}</i>: ${def}<br>`;
                         if (m.synonyms?.length) html += `🔁 Synonyms: ${m.synonyms.slice(0, 3).join(", ")}<br>`;
                     });
                     dictionaryDiv.innerHTML = html;
@@ -265,30 +291,41 @@ async function fetchDictionary(word, langCode) {
 // ======================= SPEECH (TTS & STT) =======================
 function mapLangToSpeech(langCode) {
     const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", AR: "ar-SA" };
-    return map[langCode] || "en-US";
+    return map[langCode.toUpperCase()] || "en-US";
 }
 
 function speakText(text, langCode) {
-    if (!text.trim()) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = mapLangToSpeech(langCode);
-    utterance.rate = 0.95;
-    utterance.pitch = 1.0;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    if (!text.trim() || !window.speechSynthesis) return;
+    try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = mapLangToSpeech(langCode);
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    } catch (e) {
+        console.error("TTS Error:", e);
+        alert("Text to speech is not supported for this language on your current browser.");
+    }
 }
 
 function startStandardSTT() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return alert("Browser does not support Speech Recognition.");
+    if (!SpeechRecognition) return alert("Browser does not support Speech Recognition. Try Chrome or Edge.");
     
-    recognition = new SpeechRecognition();
-    recognition.lang = sourceLangSelect.value === "auto" ? "en-US" : mapLangToSpeech(sourceLangSelect.value);
-    recognition.onresult = (event) => {
-        sourceTextEl.value += (sourceTextEl.value ? " " : "") + event.results[0][0].transcript;
-        triggerTranslation();
-    };
-    recognition.start();
+    try {
+        recognition = new SpeechRecognition();
+        recognition.lang = sourceLangSelect.value === "auto" ? "en-US" : mapLangToSpeech(sourceLangSelect.value);
+        recognition.onresult = (event) => {
+            if (event.results && event.results[0] && event.results[0][0]) {
+                sourceTextEl.value += (sourceTextEl.value ? " " : "") + event.results[0][0].transcript;
+                triggerTranslation();
+            }
+        };
+        recognition.start();
+    } catch (e) {
+        console.error("STT Start Error:", e);
+    }
 }
 
 function startContinuousSpeech() {
@@ -298,40 +335,55 @@ function startContinuousSpeech() {
     if (isContinuousListening) {
         if (continuousRecognition) continuousRecognition.stop();
         isContinuousListening = false;
-        continuousSpeechBtn.style.background = "";
-        continuousSpeechBtn.innerText = "🎙️ Continuous mode";
+        if (continuousSpeechBtn) {
+            continuousSpeechBtn.style.background = "";
+            continuousSpeechBtn.innerText = "🎙️ Continuous mode";
+        }
         continuousFinalTranscript = "";
         return;
     }
     
-    continuousRecognition = new SpeechRecognition();
-    continuousRecognition.continuous = true;
-    continuousRecognition.interimResults = true;
-    continuousRecognition.lang = mapLangToSpeech(sourceLangSelect.value);
-    continuousFinalTranscript = "";
-    
-    continuousRecognition.onresult = (event) => {
-        let interim = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-            if (event.results[i].isFinal) continuousFinalTranscript += event.results[i][0].transcript + " ";
-            else interim += event.results[i][0].transcript;
-        }
-        sourceTextEl.value = continuousFinalTranscript + interim;
+    try {
+        continuousRecognition = new SpeechRecognition();
+        continuousRecognition.continuous = true;
+        continuousRecognition.interimResults = true;
+        continuousRecognition.lang = mapLangToSpeech(sourceLangSelect.value);
+        continuousFinalTranscript = "";
         
-        if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => triggerTranslation(), 800);
-    };
-    
-    continuousRecognition.onerror = () => {
-        isContinuousListening = false;
-        continuousSpeechBtn.style.background = "";
-        continuousSpeechBtn.innerText = "🎙️ Continuous mode";
-    };
-    
-    continuousRecognition.start();
-    isContinuousListening = true;
-    continuousSpeechBtn.style.background = "#ef4444";
-    continuousSpeechBtn.innerText = "🔴 Stop Continuous";
+        continuousRecognition.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                if (event.results[i].isFinal) {
+                    continuousFinalTranscript += event.results[i][0].transcript + " ";
+                } else {
+                    interim += event.results[i][0].transcript;
+                }
+            }
+            if (sourceTextEl) {
+                sourceTextEl.value = continuousFinalTranscript + interim;
+                if (debounceTimer) clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => triggerTranslation(), 800);
+            }
+        };
+        
+        continuousRecognition.onerror = (e) => {
+            console.error("Continuous STT Error:", e);
+            isContinuousListening = false;
+            if (continuousSpeechBtn) {
+                continuousSpeechBtn.style.background = "";
+                continuousSpeechBtn.innerText = "🎙️ Continuous mode";
+            }
+        };
+        
+        continuousRecognition.start();
+        isContinuousListening = true;
+        if (continuousSpeechBtn) {
+            continuousSpeechBtn.style.background = "#ef4444"; // Sor
+            continuousSpeechBtn.innerText = "🔴 Stop Continuous";
+        }
+    } catch (e) {
+        console.error("Continuous Speech Init Error:", e);
+    }
 }
 
 // ======================= IMAGE TRANSLATION (OCR) =======================
@@ -342,7 +394,11 @@ async function performOCR(imageFile) {
             return;
         }
         window.Tesseract.recognize(imageFile, 'eng+kur+ara+deu+fra+nld', {
-            logger: m => console.log(m)
+            logger: m => {
+                if (ocrResultArea && m.status === 'recognizing text') {
+                    ocrResultArea.innerHTML = `⏳ OCR processing... ${Math.round(m.progress * 100)}%`;
+                }
+            }
         }).then(({ data: { text } }) => {
             resolve(text);
         }).catch(reject);
@@ -350,15 +406,15 @@ async function performOCR(imageFile) {
 }
 
 async function handleImageTranslation() {
-    if (!imageUpload.files.length) {
+    if (!imageUpload || !imageUpload.files.length) {
         alert("Please select an image first.");
         return;
     }
     
-    ocrResultArea.innerHTML = "⏳ OCR processing...";
+    if (ocrResultArea) ocrResultArea.innerHTML = "⏳ OCR processing...";
     
     if (!window.Tesseract) {
-        ocrResultArea.innerHTML = "⏳ OCR library is still loading. Please try again in a few seconds.";
+        if (ocrResultArea) ocrResultArea.innerHTML = "⏳ OCR library is still loading. Please try again in a few seconds.";
         return;
     }
     
@@ -366,49 +422,57 @@ async function handleImageTranslation() {
         const file = imageUpload.files[0];
         const extractedText = await performOCR(file);
         
-        ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}<br><br>`;
+        if (ocrResultArea) {
+            ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}${extractedText.length > 500 ? "..." : ""}<br><br>`;
+        }
         
         if (extractedText.trim()) {
-            sourceTextEl.value = extractedText;
+            if (sourceTextEl) sourceTextEl.value = extractedText;
             updateCharCounter();
             await triggerTranslation();
-            ocrResultArea.innerHTML += `<strong>✅ Translation applied to main box.</strong>`;
+            if (ocrResultArea) ocrResultArea.innerHTML += `<strong>✅ Translation applied to main box.</strong>`;
         } else {
-            ocrResultArea.innerHTML += `⚠️ No text detected in the image.`;
+            if (ocrResultArea) ocrResultArea.innerHTML += `⚠️ No text detected in the image.`;
         }
     } catch (err) {
-        ocrResultArea.innerHTML = `❌ OCR error: ${err.message || err}`;
+        if (ocrResultArea) ocrResultArea.innerHTML = `❌ OCR error: ${err.message || err}`;
     }
 }
 
 // ======================= AI Q&A =======================
 async function aiQuery() {
+    if (!aiQueryInput || !aiAnswerArea) return;
+    
     const query = aiQueryInput.value.trim();
     if (!query) {
         aiAnswerArea.innerHTML = "❓ Ask something about the translation, e.g., 'rewrite this formally'";
         return;
     }
     
-    const target = targetTextEl.value;
-    const source = sourceTextEl.value;
+    const target = targetTextEl ? targetTextEl.value : "";
+    const source = sourceTextEl ? sourceTextEl.value : "";
     if (!target && !source) {
         aiAnswerArea.innerHTML = "🤖 No translation available. Type something to translate first.";
         return;
     }
 
+    aiAnswerArea.innerHTML = "⏳ AI is thinking...";
+
     if (CONFIG.GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
         const lowerQuery = query.toLowerCase();
         let response = "";
         if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way")) {
-            response = `✨ Rephrased: "${target}" could also be: "${target.split(" ").reverse().join(" ")}". Try changing word order for better flow.`;
+            response = `✨ Rephrased: "${target}" could also be interpreted differently based on context.`;
         } else if (lowerQuery.includes("formal")) {
-            response = `📌 Formal version: "It is suggested that ${target.toLowerCase()}". Adjust based on your context.`;
+            response = `📌 Formal version: Please adjust "${target}" to sound more polite based on your audience.`;
         } else if (lowerQuery.includes("meaning")) {
-            response = `📖 The meaning: "${target}" expresses the idea of the original text. Use the dictionary for single words.`;
+            response = `📖 The meaning conveys the idea of the original text. Use the dictionary for single words.`;
         } else {
-            response = `🤖 I'm an AI. You asked: "${query}". The translation is: "${target}". For advanced AI, please add a free Gemini API key.`;
+            response = `🤖 I'm an AI. You asked: "${query}". The translation is: "${target}". For advanced real AI, please configure a valid Gemini API key.`;
         }
-        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${response}`;
+        setTimeout(() => {
+            if(aiAnswerArea) aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${response}`;
+        }, 600); // Artificial delay to simulate processing
         return;
     }
 
@@ -419,12 +483,14 @@ async function aiQuery() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
+        
+        if (!response.ok) throw new Error("API Limit or Invalid Key");
         const data = await response.json();
         const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
         aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${escapeHtml(aiText)}`;
     } catch (err) {
-        console.error(err);
-        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> Error contacting AI service. Please try again later.`;
+        console.error("Gemini API Error:", err);
+        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ❌ Error contacting AI service. Please check your API key or try again later.`;
     }
 }
 
@@ -443,6 +509,7 @@ if (engineSelect) engineSelect.addEventListener("change", () => triggerTranslati
 
 if (swapBtn) {
     swapBtn.addEventListener("click", () => {
+        if (!sourceLangSelect || !targetLangSelect || !sourceTextEl || !targetTextEl) return;
         const tempLang = sourceLangSelect.value;
         sourceLangSelect.value = targetLangSelect.value;
         targetLangSelect.value = tempLang;
@@ -460,38 +527,59 @@ if (swapBtn) {
 
 if (copyBtn) {
     copyBtn.addEventListener("click", () => {
-        if (targetTextEl.value) {
-            navigator.clipboard.writeText(targetTextEl.value);
-            alert("✅ Text Copied!");
+        if (targetTextEl && targetTextEl.value) {
+            navigator.clipboard.writeText(targetTextEl.value).then(() => {
+                alert("✅ Text Copied!");
+            }).catch(err => console.error("Copy failed", err));
+        }
+    });
+}
+
+// NÛ ZÊDEKIRÎ: Download Button Event Listener
+if (downloadBtn) {
+    downloadBtn.addEventListener("click", () => {
+        if (targetTextEl && targetTextEl.value) {
+            const blob = new Blob([targetTextEl.value], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Blvertaling_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } else {
+            alert("⚠️ No translation available to download.");
         }
     });
 }
 
 if (clearBtn) {
     clearBtn.addEventListener("click", () => {
-        sourceTextEl.value = "";
-        targetTextEl.value = "";
+        if(sourceTextEl) sourceTextEl.value = "";
+        if(targetTextEl) targetTextEl.value = "";
         currentSourceText = "";
         currentTargetText = "";
+        if(dictionaryDiv) dictionaryDiv.innerHTML = "";
         updateCharCounter();
     });
 }
 
 if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
-        if (targetTextEl.value && navigator.share) {
+        if (targetTextEl && targetTextEl.value && navigator.share) {
             try {
                 await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
             } catch (error) {
                 console.log("Error sharing:", error);
             }
         } else {
-            alert("Sharing not supported on this browser.");
+            alert("Sharing not supported on this browser or no text to share.");
         }
     });
 }
 
-if (ttsBtn) ttsBtn.addEventListener("click", () => speakText(targetTextEl.value, targetLangSelect.value));
+if (ttsBtn) ttsBtn.addEventListener("click", () => speakText(targetTextEl ? targetTextEl.value : "", targetLangSelect ? targetLangSelect.value : "en"));
 if (sttBtn) sttBtn.addEventListener("click", startStandardSTT);
 if (continuousSpeechBtn) continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
 

@@ -235,17 +235,17 @@
     <div class="card">
       <div class="action-row">
         <select id="sourceLang" style="width: 75%;">
-          <option value="auto">🔍 دۆزینەوەی ئۆتۆماتیکی</option>
-          <option value="EN">🇬🇧 ئینگلیزی</option>
-          <option value="NL">🇳🇱 هۆڵەندی</option>
-          <option value="CKB">☀️ کوردی (سۆرانی)</option>
-          <option value="KU">☀️ کوردی (کورمانجی)</option>
-          <option value="AR">🇸🇦 عەرەبی</option>
-          <option value="TR">🇹🇷 تورکی</option>
-          <option value="DE">🇩🇪 ئەڵمانی</option>
-          <option value="FR">🇫🇷 فەڕەنسی</option>
-          <option value="ES">🇪🇸 ئیسپانی</option>
-          <option value="FA">🇮🇷 فارسی</option>
+          <option value="auto" data-i18n="langAuto">🔍 دۆزینەوەی ئۆتۆماتیکی</option>
+          <option value="EN" data-i18n="langEN">🇬🇧 ئینگلیزی</option>
+          <option value="NL" data-i18n="langNL">🇳🇱 هۆڵەندی</option>
+          <option value="CKB" data-i18n="langCKB">☀️ کوردی (سۆرانی)</option>
+          <option value="KU" data-i18n="langKU">☀️ کوردی (کورمانجی)</option>
+          <option value="AR" data-i18n="langAR">🇸🇦 عەرەبی</option>
+          <option value="TR" data-i18n="langTR">🇹🇷 تورکی</option>
+          <option value="DE" data-i18n="langDE">🇩🇪 ئەڵمانی</option>
+          <option value="FR" data-i18n="langFR">🇫🇷 فەڕەنسی</option>
+          <option value="ES" data-i18n="langES">🇪🇸 ئیسپانی</option>
+          <option value="FA" data-i18n="langFA">🇮🇷 فارسی</option>
         </select>
         <button id="swapLangs" class="icon-btn" title="پێچەوانەکردنەوەی زمانەکان">🔄</button>
       </div>
@@ -263,16 +263,16 @@
 
     <div class="card">
       <select id="targetLang" style="width: 100%; margin-bottom: 5px;">
-        <option value="CKB" selected>☀️ کوردی (سۆرانی)</option>
-        <option value="KU">☀️ کوردی (کورمانجی)</option>
-        <option value="EN">🇬🇧 ئینگلیزی</option>
-        <option value="NL">🇳🇱 هۆڵەندی</option>
-        <option value="AR">🇸🇦 عەرەبی</option>
-        <option value="TR">🇹🇷 تورکی</option>
-        <option value="DE">🇩🇪 ئەڵمانی</option>
-        <option value="FR">🇫🇷 فەڕەنسی</option>
-        <option value="ES">🇪🇸 ئیسپانی</option>
-        <option value="FA">🇮🇷 فارسی</option>
+        <option value="CKB" data-i18n="langCKB" selected>☀️ کوردی (سۆرانی)</option>
+        <option value="KU" data-i18n="langKU">☀️ کوردی (کورمانجی)</option>
+        <option value="EN" data-i18n="langEN">🇬🇧 ئینگلیزی</option>
+        <option value="NL" data-i18n="langNL">🇳🇱 هۆڵەندی</option>
+        <option value="AR" data-i18n="langAR">🇸🇦 عەرەبی</option>
+        <option value="TR" data-i18n="langTR">🇹🇷 تورکی</option>
+        <option value="DE" data-i18n="langDE">🇩🇪 ئەڵمانی</option>
+        <option value="FR" data-i18n="langFR">🇫🇷 فەڕەنسی</option>
+        <option value="ES" data-i18n="langES">🇪🇸 ئیسپانی</option>
+        <option value="FA" data-i18n="langFA">🇮🇷 فارسی</option>
       </select>
       
       <textarea id="targetText" rows="6" readonly placeholder="وەرگێڕانەکە لێرە دەردەکەوێت..." data-i18n-ph="targetPlaceholder"></textarea>
@@ -362,7 +362,18 @@
       aiModalTitle: "🤖 یاریدەری زیرەک",
       aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
       sendAiBtn: "ناردن",
-      dir: "rtl"
+      dir: "rtl",
+      langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
+      langEN: "🇬🇧 ئینگلیزی",
+      langNL: "🇳🇱 هۆڵەندی",
+      langCKB: "☀️ کوردی (سۆرانی)",
+      langKU: "☀️ کوردی (کورمانجی)",
+      langAR: "🇸🇦 عەرەبی",
+      langTR: "🇹🇷 تورکی",
+      langDE: "🇩🇪 ئەڵمانی",
+      langFR: "🇫🇷 فەڕەنسی",
+      langES: "🇪🇸 ئیسپانی",
+      langFA: "🇮🇷 فارسی"
     },
     ku: {
       badgeText: "🔥 Lezgîntirîn wergera belaş 🔥",
@@ -384,7 +395,18 @@
       aiModalTitle: "🤖 Alîkarê Zîrek",
       aiPromptPlaceholder: "Pirsek derbarê peyv an rêzimanê binivîse...",
       sendAiBtn: "Şandin",
-      dir: "ltr"
+      dir: "ltr",
+      langAuto: "🔍 Dîtina Otomatîk",
+      langEN: "🇬🇧 Îngilîzî",
+      langNL: "🇳🇱 Holendî",
+      langCKB: "☀️ Kurdî (Soranî)",
+      langKU: "☀️ Kurdî (Kurmancî)",
+      langAR: "🇸🇦 Erebî",
+      langTR: "🇹🇷 Tirkî",
+      langDE: "🇩🇪 Almanî",
+      langFR: "🇫🇷 Frensî",
+      langES: "🇪🇸 Spanî",
+      langFA: "🇮🇷 Farisî"
     },
     en: {
       badgeText: "🔥 Fastest Free Translation 🔥",
@@ -406,7 +428,18 @@
       aiModalTitle: "🤖 Smart Assistant",
       aiPromptPlaceholder: "Ask a question about words or grammar...",
       sendAiBtn: "Send",
-      dir: "ltr"
+      dir: "ltr",
+      langAuto: "🔍 Auto Detect",
+      langEN: "🇬🇧 English",
+      langNL: "🇳🇱 Dutch",
+      langCKB: "☀️ Kurdish (Sorani)",
+      langKU: "☀️ Kurdish (Kurmanji)",
+      langAR: "🇸🇦 Arabic",
+      langTR: "🇹🇷 Turkish",
+      langDE: "🇩🇪 German",
+      langFR: "🇫🇷 French",
+      langES: "🇪🇸 Spanish",
+      langFA: "🇮🇷 Persian"
     },
     nl: {
       badgeText: "🔥 Snelste Gratis Vertaling 🔥",
@@ -428,7 +461,18 @@
       aiModalTitle: "🤖 Slimme Assistent",
       aiPromptPlaceholder: "Stel een vraag over woorden of grammatica...",
       sendAiBtn: "Verzenden",
-      dir: "ltr"
+      dir: "ltr",
+      langAuto: "🔍 Auto Detecteren",
+      langEN: "🇬🇧 Engels",
+      langNL: "🇳🇱 Nederlands",
+      langCKB: "☀️ Koerdisch (Sorani)",
+      langKU: "☀️ Koerdisch (Kurmanji)",
+      langAR: "🇸🇦 Arabisch",
+      langTR: "🇹🇷 Turks",
+      langDE: "🇩🇪 Duits",
+      langFR: "🇫🇷 Frans",
+      langES: "🇪🇸 Spaans",
+      langFA: "🇮🇷 Perzisch"
     }
   };
 
