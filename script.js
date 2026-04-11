@@ -1,17 +1,158 @@
 // =====================================================
-// Blvertaling — Complete Frontend JavaScript
-// Features: Real‑time translation (DeepL Cloudflare / Google), 
-// Auto‑detect, TTS, STT (Standard + Continuous), RTL Support,
-// History, Favorites, OCR Image Translation, AI Q&A,
-// Dictionary / Synonyms, Dark Mode, Swap, Copy, Share, Download,
-// Character Counter, Kurdish Flag & Animations.
+// Blvertaling — Enhanced Frontend JavaScript
+// Added features:
+// - Loading spinner during translation
+// - OCR image preview with removable preview
+// - Empty state messages for history & favorites (i18n ready)
+// - Toast notification for copy (translated)
+// - Multi-language UI support (ckb, ku, en, nl)
 // =====================================================
 
 // ======================= CONFIGURATION =======================
 const CONFIG = {
-    GEMINI_API_KEY: "YOUR_GEMINI_API_KEY", // Note: Best practice is to move this to a backend eventually
+    GEMINI_API_KEY: "YOUR_GEMINI_API_KEY", // Replace with your key
     DEEPL_WORKER_URL: "https://deeplx.ache.workers.dev/translate",
     TESSERACT_CDN: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"
+};
+
+// ======================= UI TRANSLATIONS =======================
+const uiTranslations = {
+    ckb: {
+        chars: "پیت",
+        speechInputBtn: "🎤 قسەکردن",
+        favoriteBtn: "⭐ دڵخواز",
+        aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
+        ocrImageBtn: "📷 وەرگێڕانی وێنە",
+        dictTitle: "📖 فەرهەنگ و هاوواتا",
+        dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
+        lookupBtn: "گەڕان",
+        favHistTitle: "⭐ دڵخوازەکان & مێژوو",
+        clearHistoryBtn: "سڕینەوە",
+        favSubtitle: "دڵخوازەکان",
+        histSubtitle: "مێژوو",
+        aiModalTitle: "🤖 یاریدەری زیرەک",
+        aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
+        sendAiBtn: "ناردن",
+        langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
+        langEN: "🇬🇧 ئینگلیزی",
+        langNL: "🇳🇱 هۆڵەندی",
+        langCKB: "☀️ کوردی (سۆرانی)",
+        langKU: "☀️ کوردی (کورمانجی)",
+        langAR: "🇸🇦 عەرەبی",
+        langTR: "🇹🇷 تورکی",
+        langDE: "🇩🇪 ئەڵمانی",
+        langFR: "🇫🇷 فەڕەنسی",
+        langES: "🇪🇸 ئیسپانی",
+        langFA: "🇮🇷 فارسی",
+        noHistory: "هێژا مێژوو نینە",
+        noFavorites: "هیچ دڵخوازێک نییە",
+        copySuccess: "📋 کۆپی کرا!",
+        translating: "وەردەگێڕێت...",
+        sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
+        targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت..."
+    },
+    ku: {
+        chars: "tîp",
+        speechInputBtn: "🎤 Axaftin",
+        favoriteBtn: "⭐ Bijare",
+        aiChatBtn: "🤖 Pirs û Bersivên Zîrek",
+        ocrImageBtn: "📷 Wergera Wêneyê",
+        dictTitle: "📖 Ferheng û Hevmane",
+        dictPlaceholder: "Peyvek bi Îngilîzî binivîse...",
+        lookupBtn: "Lêgerîn",
+        favHistTitle: "⭐ Bijare & Dîrok",
+        clearHistoryBtn: "Jêbirin",
+        favSubtitle: "Bijare",
+        histSubtitle: "Dîrok",
+        aiModalTitle: "🤖 Alîkarê Zîrek",
+        aiPromptPlaceholder: "Pirsek derbarê peyv an rêzimanê binivîse...",
+        sendAiBtn: "Şandin",
+        langAuto: "🔍 Dîtina Otomatîk",
+        langEN: "🇬🇧 Îngilîzî",
+        langNL: "🇳🇱 Holendî",
+        langCKB: "☀️ Kurdî (Soranî)",
+        langKU: "☀️ Kurdî (Kurmancî)",
+        langAR: "🇸🇦 Erebî",
+        langTR: "🇹🇷 Tirkî",
+        langDE: "🇩🇪 Almanî",
+        langFR: "🇫🇷 Frensî",
+        langES: "🇪🇸 Spanî",
+        langFA: "🇮🇷 Farisî",
+        noHistory: "Dîrok vala ye",
+        noFavorites: "Tu bijare tune",
+        copySuccess: "📋 Hate kopîkirin!",
+        translating: "Tê wergerandin...",
+        sourcePlaceholder: "Ji bo wergerandinê li vir binivîse...",
+        targetPlaceholder: "Werger wê li vir xuya bibe..."
+    },
+    en: {
+        chars: "chars",
+        speechInputBtn: "🎤 Speak",
+        favoriteBtn: "⭐ Favorite",
+        aiChatBtn: "🤖 Smart AI Q&A",
+        ocrImageBtn: "📷 Image Translation",
+        dictTitle: "📖 Dictionary & Synonyms",
+        dictPlaceholder: "Type a word in English...",
+        lookupBtn: "Search",
+        favHistTitle: "⭐ Favorites & History",
+        clearHistoryBtn: "Clear",
+        favSubtitle: "Favorites",
+        histSubtitle: "History",
+        aiModalTitle: "🤖 Smart Assistant",
+        aiPromptPlaceholder: "Ask a question about words or grammar...",
+        sendAiBtn: "Send",
+        langAuto: "🔍 Auto Detect",
+        langEN: "🇬🇧 English",
+        langNL: "🇳🇱 Dutch",
+        langCKB: "☀️ Kurdish (Sorani)",
+        langKU: "☀️ Kurdish (Kurmanji)",
+        langAR: "🇸🇦 Arabic",
+        langTR: "🇹🇷 Turkish",
+        langDE: "🇩🇪 German",
+        langFR: "🇫🇷 French",
+        langES: "🇪🇸 Spanish",
+        langFA: "🇮🇷 Persian",
+        noHistory: "No history yet",
+        noFavorites: "No favorites added",
+        copySuccess: "📋 Copied!",
+        translating: "Translating...",
+        sourcePlaceholder: "Type here to translate...",
+        targetPlaceholder: "Translation will appear here..."
+    },
+    nl: {
+        chars: "tekens",
+        speechInputBtn: "🎤 Spreken",
+        favoriteBtn: "⭐ Favoriet",
+        aiChatBtn: "🤖 Slimme AI Q&A",
+        ocrImageBtn: "📷 Foto Vertaling",
+        dictTitle: "📖 Woordenboek & Synoniemen",
+        dictPlaceholder: "Typ een Engels woord...",
+        lookupBtn: "Zoeken",
+        favHistTitle: "⭐ Favorieten & Geschiedenis",
+        clearHistoryBtn: "Wissen",
+        favSubtitle: "Favorieten",
+        histSubtitle: "Geschiedenis",
+        aiModalTitle: "🤖 Slimme Assistent",
+        aiPromptPlaceholder: "Stel een vraag over woorden of grammatica...",
+        sendAiBtn: "Verzenden",
+        langAuto: "🔍 Auto Detecteren",
+        langEN: "🇬🇧 Engels",
+        langNL: "🇳🇱 Nederlands",
+        langCKB: "☀️ Koerdisch (Sorani)",
+        langKU: "☀️ Koerdisch (Kurmanji)",
+        langAR: "🇸🇦 Arabisch",
+        langTR: "🇹🇷 Turks",
+        langDE: "🇩🇪 Duits",
+        langFR: "🇫🇷 Frans",
+        langES: "🇪🇸 Spaans",
+        langFA: "🇮🇷 Perzisch",
+        noHistory: "Nog geen geschiedenis",
+        noFavorites: "Geen favorieten",
+        copySuccess: "📋 Gekopieerd!",
+        translating: "Bezig met vertalen...",
+        sourcePlaceholder: "Typ hier om te vertalen...",
+        targetPlaceholder: "Vertaling verschijnt hier..."
+    }
 };
 
 // ======================= GLOBAL STATE =======================
@@ -22,90 +163,84 @@ let recognition = null;
 let continuousRecognition = null;
 let isContinuousListening = false;
 let continuousFinalTranscript = "";
-let currentEngine = "deepl";
 let historyList = [];
 let favoritesList = [];
 let isTesseractReady = false;
+let currentUILang = localStorage.getItem('blv_ui_lang') || 'en';
 
-// DOM Elements
-const sourceTextEl = document.getElementById("sourceText");
-const targetTextEl = document.getElementById("targetText");
-const sourceLangSelect = document.getElementById("sourceLang");
-const targetLangSelect = document.getElementById("targetLang");
-const swapBtn = document.getElementById("swapLangBtn");
-const copyBtn = document.getElementById("copyTargetBtn");
-const clearBtn = document.getElementById("clearTextBtn");
-const shareBtn = document.getElementById("shareTargetBtn");
-const downloadBtn = document.getElementById("downloadBtn"); // NÛ ZÊDEKIRÎ: Download translation
-const ttsBtn = document.getElementById("textToSpeechBtn");
-const sttBtn = document.getElementById("speechToTextBtn");
-const continuousSpeechBtn = document.getElementById("continuousSpeechBtn");
-const charCounterSpan = document.getElementById("charCounter");
-const engineSelect = document.getElementById("engineSelect");
-const darkModeToggle = document.getElementById("darkModeToggle");
-const sourceFlagSpan = document.getElementById("sourceLangFlag");
-const targetFlagSpan = document.getElementById("targetLangFlag");
-const dictionaryDiv = document.getElementById("synonymsContent");
-const historyListEl = document.getElementById("historyList");
-const favoritesListEl = document.getElementById("favoritesList");
-const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-const clearFavoritesBtn = document.getElementById("clearFavoritesBtn");
-const favoriteSaveBtn = document.getElementById("favoriteSaveBtn");
-const imageUpload = document.getElementById("imageUploadInput");
-const ocrTranslateBtn = document.getElementById("ocrTranslateBtn");
-const ocrResultArea = document.getElementById("ocrResultArea");
-const aiQueryInput = document.getElementById("aiQueryInput");
-const askAiBtn = document.getElementById("askAiBtn");
-const aiAnswerArea = document.getElementById("aiAnswerArea");
-
-// ======================= INITIALIZATION =======================
-function initUI() {
-    if (sourceTextEl) sourceTextEl.placeholder = "Type here to translate / Typ hier om te vertalen";
-    if (targetTextEl) targetTextEl.placeholder = "Translation will appear here...";
-}
+// DOM Elements (will be initialised after DOM ready)
+let sourceTextEl, targetTextEl, sourceLangSelect, targetLangSelect, swapBtn, copyBtn, clearBtn, shareBtn, downloadBtn,
+    ttsBtn, sttBtn, continuousSpeechBtn, charCounterSpan, engineSelect, darkModeToggle, dictionaryDiv,
+    historyListEl, favoritesListEl, clearHistoryBtn, clearFavoritesBtn, favoriteSaveBtn, imageUpload, ocrTranslateBtn,
+    ocrResultArea, aiQueryInput, askAiBtn, aiAnswerArea, translationSpinner, ocrPreviewContainer, ocrPreviewImg, removeOcrPreview,
+    uiLangSelect, aiModal, aiChatLog, aiPrompt, sendAiBtn, closeModalBtn, aiChatBtn, ocrImageBtn, lookupWordBtn, dictionaryWordInput;
 
 // ======================= UTILITIES =======================
+function showToast(message, duration = 3000) {
+    const existingToast = document.querySelector('.toast');
+    if (existingToast) existingToast.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+function escapeHtml(str) {
+    if (!str) return "";
+    return str.toString().replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
+}
+
 function saveToLocalStorage() {
     try {
         localStorage.setItem("blvertaling_history", JSON.stringify(historyList));
         localStorage.setItem("blvertaling_favorites", JSON.stringify(favoritesList));
         localStorage.setItem("blvertaling_darkmode", document.body.classList.contains("dark") ? "dark" : "light");
-    } catch (e) {
-        console.warn("LocalStorage error (Quota exceeded?):", e);
-    }
+        localStorage.setItem("blv_ui_lang", currentUILang);
+    } catch (e) { console.warn("LocalStorage error:", e); }
 }
 
 function loadFromLocalStorage() {
     const savedHistory = localStorage.getItem("blvertaling_history");
     if (savedHistory) historyList = JSON.parse(savedHistory);
-    
     const savedFavs = localStorage.getItem("blvertaling_favorites");
     if (savedFavs) favoritesList = JSON.parse(savedFavs);
-    
     const darkModePref = localStorage.getItem("blvertaling_darkmode");
     if (darkModePref === "dark") document.body.classList.add("dark");
-    else document.body.classList.remove("dark");
-    
+    const savedLang = localStorage.getItem("blv_ui_lang");
+    if (savedLang && uiTranslations[savedLang]) currentUILang = savedLang;
     renderHistory();
     renderFavorites();
 }
 
 function updateLanguageUI() {
-    if (!sourceLangSelect || !targetLangSelect) return;
-    const sourceLang = sourceLangSelect.value;
-    const targetLang = targetLangSelect.value;
-    
-    if (sourceFlagSpan) sourceFlagSpan.innerHTML = (sourceLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
-    if (targetFlagSpan) targetFlagSpan.innerHTML = (targetLang === "KU") ? '<span title="Flag of Kurdistan">❤️🤍💛🤍💚</span>' : "🏳️";
-    
-    if (sourceTextEl) sourceTextEl.dir = (sourceLang === "KU" || sourceLang === "AR" || sourceLang === "FA") ? "rtl" : "ltr";
-    if (targetTextEl) targetTextEl.dir = (targetLang === "KU" || targetLang === "AR" || targetLang === "FA") ? "rtl" : "ltr";
+    const langData = uiTranslations[currentUILang];
+    if (!langData) return;
+    // Update all elements with data-i18n attribute
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (langData[key]) el.innerText = langData[key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (langData[key]) el.placeholder = langData[key];
+    });
+    if (charCounterSpan && sourceTextEl) {
+        charCounterSpan.innerText = `${sourceTextEl.value.length} ${langData.chars}`;
+    }
+    const spinnerSpan = document.querySelector('#translationSpinner span');
+    if (spinnerSpan) spinnerSpan.innerText = langData.translating;
+    // Update direction
+    document.body.dir = langData.dir === 'rtl' ? 'rtl' : 'ltr';
 }
 
 function updateCharCounter() {
     if (!sourceTextEl || !charCounterSpan) return;
     const len = sourceTextEl.value.length;
-    charCounterSpan.innerText = `${len} character${len !== 1 ? "s" : ""}`;
+    charCounterSpan.innerText = `${len} ${uiTranslations[currentUILang].chars}`;
 }
 
 function triggerAnimation(element) {
@@ -117,18 +252,11 @@ function triggerAnimation(element) {
     }, 50);
 }
 
-function escapeHtml(str) {
-    if (!str) return "";
-    return str.toString().replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
-}
-
 // ======================= HISTORY & FAVORITES =======================
-function addToHistory(source, target, sourceLang, targetLang) {
+function addToHistory(source, target, srcLang, tgtLang) {
     if (!source.trim() || !target.trim()) return;
-    // Çewtiya dubarebûnê asteng dike (Prevent exact duplicates at the top)
     if (historyList.length > 0 && historyList[0].source === source && historyList[0].target === target) return;
-    
-    historyList.unshift({ source, target, sourceLang, targetLang, timestamp: Date.now() });
+    historyList.unshift({ source, target, sourceLang: srcLang, targetLang: tgtLang, timestamp: Date.now() });
     if (historyList.length > 50) historyList.pop();
     saveToLocalStorage();
     renderHistory();
@@ -136,48 +264,53 @@ function addToHistory(source, target, sourceLang, targetLang) {
 
 function renderHistory() {
     if (!historyListEl) return;
+    const langData = uiTranslations[currentUILang];
     if (historyList.length === 0) {
-        historyListEl.innerHTML = "<li>✨ No translations yet — start typing.</li>";
+        historyListEl.innerHTML = `<li><span style="color:#64748b;">${langData.noHistory}</span></li>`;
         return;
     }
-    historyListEl.innerHTML = historyList.map((item, idx) => `
+    historyListEl.innerHTML = historyList.slice(0, 10).map((item, idx) => `
         <li data-idx="${idx}">
             <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${escapeHtml(item.source.substring(0, 50))}...</span>
             <button class="restore-history-btn" data-source="${escapeHtml(item.source)}" data-target="${escapeHtml(item.target)}" data-sourcelang="${item.sourceLang}" data-targetlang="${item.targetLang}">↺ Use</button>
         </li>
     `).join("");
-    
     document.querySelectorAll(".restore-history-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if(sourceTextEl) sourceTextEl.value = btn.dataset.source;
-            if(targetTextEl) targetTextEl.value = btn.dataset.target;
-            if(sourceLangSelect) sourceLangSelect.value = btn.dataset.sourcelang;
-            if(targetLangSelect) targetLangSelect.value = btn.dataset.targetlang;
+            if (sourceTextEl) sourceTextEl.value = btn.dataset.source;
+            if (targetTextEl) targetTextEl.value = btn.dataset.target;
+            if (sourceLangSelect) sourceLangSelect.value = btn.dataset.sourcelang;
+            if (targetLangSelect) targetLangSelect.value = btn.dataset.targetlang;
             updateLanguageUI();
-            triggerTranslation(true);
+            triggerTranslation();
         });
     });
 }
 
 function addToFavorites() {
-    if (!currentTargetText || !currentTargetText.trim()) return alert("No translation to save.");
-    favoritesList.unshift({ 
-        source: currentSourceText, 
-        target: currentTargetText, 
-        sourceLang: sourceLangSelect ? sourceLangSelect.value : "auto", 
-        targetLang: targetLangSelect ? targetLangSelect.value : "en", 
-        timestamp: Date.now() 
+    if (!currentTargetText || !currentTargetText.trim()) {
+        showToast("No translation to save.");
+        return;
+    }
+    favoritesList.unshift({
+        source: currentSourceText,
+        target: currentTargetText,
+        sourceLang: sourceLangSelect ? sourceLangSelect.value : "auto",
+        targetLang: targetLangSelect ? targetLangSelect.value : "en",
+        timestamp: Date.now()
     });
     if (favoritesList.length > 30) favoritesList.pop();
     saveToLocalStorage();
     renderFavorites();
+    showToast("⭐ Saved to favorites");
 }
 
 function renderFavorites() {
     if (!favoritesListEl) return;
+    const langData = uiTranslations[currentUILang];
     if (favoritesList.length === 0) {
-        favoritesListEl.innerHTML = "<li>⭐ Star important translations to save them here.</li>";
+        favoritesListEl.innerHTML = `<li><span style="color:#64748b;">${langData.noFavorites}</span></li>`;
         return;
     }
     favoritesListEl.innerHTML = favoritesList.map((item, idx) => `
@@ -186,7 +319,6 @@ function renderFavorites() {
             <button class="remove-fav-btn" data-idx="${idx}">❌</button>
         </li>
     `).join("");
-    
     document.querySelectorAll(".remove-fav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             favoritesList.splice(parseInt(btn.dataset.idx), 1);
@@ -218,46 +350,42 @@ async function translateText(text, sourceLang, targetLang, engine) {
             const res = await fetch(url);
             const json = await res.json();
             if (json && json[0]) return json[0].map(item => item[0]).join("");
-            throw new Error("Google translate failed or returned invalid format");
+            throw new Error("Google translate failed");
         }
     } catch (err) {
         console.error("Translation Error:", err);
-        return "⚠️ Translation error. Please check your connection or switch the translation engine.";
+        return "⚠️ Translation error. Please check your connection or switch engine.";
     }
 }
 
-async function triggerTranslation(force = false) {
+async function triggerTranslation() {
     if (!sourceTextEl || !targetTextEl) return;
-    
     const sourceText = sourceTextEl.value;
     currentSourceText = sourceText;
     updateCharCounter();
-    
     if (!sourceText.trim()) {
         targetTextEl.value = "";
         currentTargetText = "";
         if (dictionaryDiv) dictionaryDiv.innerHTML = "";
         return;
     }
-    
-    const sourceLang = sourceLangSelect ? sourceLangSelect.value : "auto";
-    const targetLang = targetLangSelect ? targetLangSelect.value : "en";
+    const srcLang = sourceLangSelect ? sourceLangSelect.value : "auto";
+    const tgtLang = targetLangSelect ? targetLangSelect.value : "en";
     const engine = engineSelect ? engineSelect.value : "deepl";
-    
+    // Show spinner
+    if (translationSpinner) translationSpinner.style.display = 'flex';
     triggerAnimation(targetTextEl);
-    const translated = await translateText(sourceText, sourceLang, targetLang, engine);
-    
+    const translated = await translateText(sourceText, srcLang, tgtLang, engine);
     targetTextEl.value = translated;
     currentTargetText = translated;
-    addToHistory(sourceText, translated, sourceLang, targetLang);
-    
-    // Fetch Dictionary for single words
-    if (dictionaryDiv) {
-        if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
-            fetchDictionary(sourceText.trim(), sourceLang);
-        } else {
-            dictionaryDiv.innerHTML = "✨ Enter a single word to see dictionary definitions & synonyms.";
-        }
+    addToHistory(sourceText, translated, srcLang, tgtLang);
+    // Hide spinner
+    if (translationSpinner) translationSpinner.style.display = 'none';
+    // Dictionary for single word
+    if (dictionaryDiv && sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
+        fetchDictionary(sourceText.trim(), srcLang);
+    } else if (dictionaryDiv) {
+        dictionaryDiv.innerHTML = "✨ Enter a single word to see dictionary definitions & synonyms.";
     }
 }
 
@@ -281,14 +409,12 @@ async function fetchDictionary(word, langCode) {
                     return;
                 }
             }
-        } catch(e) {
-            console.error("Dictionary API error:", e);
-        }
+        } catch(e) { console.error("Dictionary API error:", e); }
     }
     dictionaryDiv.innerHTML = `📖 "${escapeHtml(word)}" — try selecting English for richer dictionary, or use AI Q&A.`;
 }
 
-// ======================= SPEECH (TTS & STT) =======================
+// ======================= SPEECH =======================
 function mapLangToSpeech(langCode) {
     const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", AR: "ar-SA" };
     return map[langCode.toUpperCase()] || "en-US";
@@ -300,21 +426,16 @@ function speakText(text, langCode) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = mapLangToSpeech(langCode);
         utterance.rate = 0.95;
-        utterance.pitch = 1.0;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(utterance);
-    } catch (e) {
-        console.error("TTS Error:", e);
-        alert("Text to speech is not supported for this language on your current browser.");
-    }
+    } catch (e) { console.error("TTS Error:", e); }
 }
 
 function startStandardSTT() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return alert("Browser does not support Speech Recognition. Try Chrome or Edge.");
-    
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return showToast("Browser does not support Speech Recognition.");
     try {
-        recognition = new SpeechRecognition();
+        recognition = new SpeechRec();
         recognition.lang = sourceLangSelect.value === "auto" ? "en-US" : mapLangToSpeech(sourceLangSelect.value);
         recognition.onresult = (event) => {
             if (event.results && event.results[0] && event.results[0][0]) {
@@ -323,41 +444,33 @@ function startStandardSTT() {
             }
         };
         recognition.start();
-    } catch (e) {
-        console.error("STT Start Error:", e);
-    }
+    } catch (e) { console.error("STT Start Error:", e); }
 }
 
 function startContinuousSpeech() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return alert("Continuous speech requires Chrome/Edge.");
-    
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return showToast("Continuous speech requires Chrome/Edge.");
     if (isContinuousListening) {
         if (continuousRecognition) continuousRecognition.stop();
         isContinuousListening = false;
         if (continuousSpeechBtn) {
             continuousSpeechBtn.style.background = "";
-            continuousSpeechBtn.innerText = "🎙️ Continuous mode";
+            continuousSpeechBtn.innerText = uiTranslations[currentUILang].speechInputBtn || "🎙️ Continuous";
         }
         continuousFinalTranscript = "";
         return;
     }
-    
     try {
-        continuousRecognition = new SpeechRecognition();
+        continuousRecognition = new SpeechRec();
         continuousRecognition.continuous = true;
         continuousRecognition.interimResults = true;
         continuousRecognition.lang = mapLangToSpeech(sourceLangSelect.value);
         continuousFinalTranscript = "";
-        
         continuousRecognition.onresult = (event) => {
             let interim = "";
             for (let i = event.resultIndex; i < event.results.length; i++) {
-                if (event.results[i].isFinal) {
-                    continuousFinalTranscript += event.results[i][0].transcript + " ";
-                } else {
-                    interim += event.results[i][0].transcript;
-                }
+                if (event.results[i].isFinal) continuousFinalTranscript += event.results[i][0].transcript + " ";
+                else interim += event.results[i][0].transcript;
             }
             if (sourceTextEl) {
                 sourceTextEl.value = continuousFinalTranscript + interim;
@@ -365,269 +478,343 @@ function startContinuousSpeech() {
                 debounceTimer = setTimeout(() => triggerTranslation(), 800);
             }
         };
-        
-        continuousRecognition.onerror = (e) => {
-            console.error("Continuous STT Error:", e);
-            isContinuousListening = false;
-            if (continuousSpeechBtn) {
-                continuousSpeechBtn.style.background = "";
-                continuousSpeechBtn.innerText = "🎙️ Continuous mode";
-            }
-        };
-        
+        continuousRecognition.onerror = () => { stopContinuousSpeech(); };
         continuousRecognition.start();
         isContinuousListening = true;
         if (continuousSpeechBtn) {
-            continuousSpeechBtn.style.background = "#ef4444"; // Sor
-            continuousSpeechBtn.innerText = "🔴 Stop Continuous";
+            continuousSpeechBtn.style.background = "#ef4444";
+            continuousSpeechBtn.innerText = "🔴 Stop";
         }
-    } catch (e) {
-        console.error("Continuous Speech Init Error:", e);
+    } catch (e) { console.error("Continuous Speech Init Error:", e); }
+}
+
+function stopContinuousSpeech() {
+    if (continuousRecognition) continuousRecognition.stop();
+    isContinuousListening = false;
+    if (continuousSpeechBtn) {
+        continuousSpeechBtn.style.background = "";
+        continuousSpeechBtn.innerText = uiTranslations[currentUILang].speechInputBtn || "🎙️ Continuous";
     }
 }
 
-// ======================= IMAGE TRANSLATION (OCR) =======================
-async function performOCR(imageFile) {
-    return new Promise((resolve, reject) => {
-        if (!window.Tesseract) {
-            reject("Tesseract library not loaded yet. Please wait a moment and try again.");
-            return;
-        }
-        window.Tesseract.recognize(imageFile, 'eng+kur+ara+deu+fra+nld', {
-            logger: m => {
-                if (ocrResultArea && m.status === 'recognizing text') {
-                    ocrResultArea.innerHTML = `⏳ OCR processing... ${Math.round(m.progress * 100)}%`;
-                }
-            }
-        }).then(({ data: { text } }) => {
-            resolve(text);
-        }).catch(reject);
+// ======================= OCR WITH PREVIEW =======================
+async function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((res, rej) => {
+        const script = document.createElement('script');
+        script.src = CONFIG.TESSERACT_CDN;
+        script.onload = res;
+        script.onerror = rej;
+        document.head.appendChild(script);
     });
+}
+
+function showOcrPreview(imageUrl) {
+    if (!ocrPreviewContainer || !ocrPreviewImg) return;
+    ocrPreviewImg.src = imageUrl;
+    ocrPreviewContainer.style.display = 'block';
+}
+
+function hideOcrPreview() {
+    if (ocrPreviewContainer) ocrPreviewContainer.style.display = 'none';
+    if (ocrPreviewImg) ocrPreviewImg.src = '';
 }
 
 async function handleImageTranslation() {
     if (!imageUpload || !imageUpload.files.length) {
-        alert("Please select an image first.");
+        showToast("Please select an image first.");
         return;
     }
-    
     if (ocrResultArea) ocrResultArea.innerHTML = "⏳ OCR processing...";
-    
+    await loadTesseract();
     if (!window.Tesseract) {
-        if (ocrResultArea) ocrResultArea.innerHTML = "⏳ OCR library is still loading. Please try again in a few seconds.";
+        if (ocrResultArea) ocrResultArea.innerHTML = "⏳ OCR library still loading. Try again.";
         return;
     }
-    
     try {
         const file = imageUpload.files[0];
-        const extractedText = await performOCR(file);
-        
+        const objectUrl = URL.createObjectURL(file);
+        showOcrPreview(objectUrl);
+        const result = await window.Tesseract.recognize(file, 'eng+kur+ara+deu+fra+nld', {
+            logger: m => {
+                if (ocrResultArea && m.status === 'recognizing text') {
+                    ocrResultArea.innerHTML = `⏳ OCR ${Math.round(m.progress * 100)}%`;
+                }
+            }
+        });
+        const extractedText = result.data.text;
         if (ocrResultArea) {
             ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}${extractedText.length > 500 ? "..." : ""}<br><br>`;
         }
-        
         if (extractedText.trim()) {
             if (sourceTextEl) sourceTextEl.value = extractedText;
             updateCharCounter();
             await triggerTranslation();
-            if (ocrResultArea) ocrResultArea.innerHTML += `<strong>✅ Translation applied to main box.</strong>`;
+            if (ocrResultArea) ocrResultArea.innerHTML += `<strong>✅ Translation applied.</strong>`;
         } else {
-            if (ocrResultArea) ocrResultArea.innerHTML += `⚠️ No text detected in the image.`;
+            if (ocrResultArea) ocrResultArea.innerHTML += `⚠️ No text detected.`;
         }
     } catch (err) {
         if (ocrResultArea) ocrResultArea.innerHTML = `❌ OCR error: ${err.message || err}`;
     }
 }
 
-// ======================= AI Q&A =======================
+// ======================= AI Q&A (placeholder) =======================
 async function aiQuery() {
     if (!aiQueryInput || !aiAnswerArea) return;
-    
     const query = aiQueryInput.value.trim();
     if (!query) {
-        aiAnswerArea.innerHTML = "❓ Ask something about the translation, e.g., 'rewrite this formally'";
+        aiAnswerArea.innerHTML = "❓ Ask something about the translation.";
         return;
     }
-    
     const target = targetTextEl ? targetTextEl.value : "";
     const source = sourceTextEl ? sourceTextEl.value : "";
     if (!target && !source) {
-        aiAnswerArea.innerHTML = "🤖 No translation available. Type something to translate first.";
+        aiAnswerArea.innerHTML = "🤖 No translation available.";
         return;
     }
-
     aiAnswerArea.innerHTML = "⏳ AI is thinking...";
-
     if (CONFIG.GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
-        const lowerQuery = query.toLowerCase();
-        let response = "";
-        if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way")) {
-            response = `✨ Rephrased: "${target}" could also be interpreted differently based on context.`;
-        } else if (lowerQuery.includes("formal")) {
-            response = `📌 Formal version: Please adjust "${target}" to sound more polite based on your audience.`;
-        } else if (lowerQuery.includes("meaning")) {
-            response = `📖 The meaning conveys the idea of the original text. Use the dictionary for single words.`;
-        } else {
-            response = `🤖 I'm an AI. You asked: "${query}". The translation is: "${target}". For advanced real AI, please configure a valid Gemini API key.`;
-        }
         setTimeout(() => {
-            if(aiAnswerArea) aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${response}`;
-        }, 600); // Artificial delay to simulate processing
+            aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> (Demo) You asked: "${escapeHtml(query)}". Translation: "${escapeHtml(target)}". For full AI, add a valid Gemini API key.`;
+        }, 600);
         return;
     }
-
     try {
-        const prompt = `You are a helpful translation assistant. The user asked: "${query}". The original text is: "${source}". The current translation is: "${target}". Answer the user's question about this translation concisely and helpfully.`;
+        const prompt = `You are a translation assistant. User asked: "${query}". Original: "${source}". Translation: "${target}". Answer concisely.`;
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${CONFIG.GEMINI_API_KEY}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
-        
-        if (!response.ok) throw new Error("API Limit or Invalid Key");
+        if (!response.ok) throw new Error("API error");
         const data = await response.json();
-        const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
+        const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response.";
         aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ${escapeHtml(aiText)}`;
     } catch (err) {
-        console.error("Gemini API Error:", err);
-        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ❌ Error contacting AI service. Please check your API key or try again later.`;
+        aiAnswerArea.innerHTML = `<strong>💬 AI:</strong> ❌ Error contacting AI service.`;
     }
 }
 
-// ======================= EVENT LISTENERS =======================
-if (sourceTextEl) {
-    sourceTextEl.addEventListener("input", () => {
-        if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => triggerTranslation(), 400);
-        updateCharCounter();
-    });
-}
-
-if (sourceLangSelect) sourceLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
-if (targetLangSelect) targetLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
-if (engineSelect) engineSelect.addEventListener("change", () => triggerTranslation());
-
-if (swapBtn) {
-    swapBtn.addEventListener("click", () => {
-        if (!sourceLangSelect || !targetLangSelect || !sourceTextEl || !targetTextEl) return;
-        const tempLang = sourceLangSelect.value;
-        sourceLangSelect.value = targetLangSelect.value;
-        targetLangSelect.value = tempLang;
-        updateLanguageUI();
-        
-        const tempText = sourceTextEl.value;
-        sourceTextEl.value = targetTextEl.value;
-        targetTextEl.value = tempText;
-        
-        triggerAnimation(sourceTextEl);
-        triggerAnimation(targetTextEl);
-        triggerTranslation();
-    });
-}
-
-if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-        if (targetTextEl && targetTextEl.value) {
-            navigator.clipboard.writeText(targetTextEl.value).then(() => {
-                alert("✅ Text Copied!");
-            }).catch(err => console.error("Copy failed", err));
-        }
-    });
-}
-
-// NÛ ZÊDEKIRÎ: Download Button Event Listener
-if (downloadBtn) {
-    downloadBtn.addEventListener("click", () => {
-        if (targetTextEl && targetTextEl.value) {
-            const blob = new Blob([targetTextEl.value], { type: "text/plain;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Blvertaling_${Date.now()}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        } else {
-            alert("⚠️ No translation available to download.");
-        }
-    });
-}
-
-if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-        if(sourceTextEl) sourceTextEl.value = "";
-        if(targetTextEl) targetTextEl.value = "";
-        currentSourceText = "";
-        currentTargetText = "";
-        if(dictionaryDiv) dictionaryDiv.innerHTML = "";
-        updateCharCounter();
-    });
-}
-
-if (shareBtn) {
-    shareBtn.addEventListener("click", async () => {
-        if (targetTextEl && targetTextEl.value && navigator.share) {
-            try {
-                await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
-            } catch (error) {
-                console.log("Error sharing:", error);
+// ======================= EVENT LISTENERS SETUP =======================
+function initEventListeners() {
+    if (sourceTextEl) {
+        sourceTextEl.addEventListener("input", () => {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => triggerTranslation(), 400);
+            updateCharCounter();
+        });
+    }
+    if (sourceLangSelect) sourceLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
+    if (targetLangSelect) targetLangSelect.addEventListener("change", () => { updateLanguageUI(); triggerTranslation(); });
+    if (engineSelect) engineSelect.addEventListener("change", () => triggerTranslation());
+    if (swapBtn) {
+        swapBtn.addEventListener("click", () => {
+            if (!sourceLangSelect || !targetLangSelect || !sourceTextEl || !targetTextEl) return;
+            const tempLang = sourceLangSelect.value;
+            sourceLangSelect.value = targetLangSelect.value;
+            targetLangSelect.value = tempLang;
+            const tempText = sourceTextEl.value;
+            sourceTextEl.value = targetTextEl.value;
+            targetTextEl.value = tempText;
+            updateLanguageUI();
+            triggerTranslation();
+        });
+    }
+    if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+            if (targetTextEl && targetTextEl.value) {
+                navigator.clipboard.writeText(targetTextEl.value);
+                showToast(uiTranslations[currentUILang].copySuccess);
             }
-        } else {
-            alert("Sharing not supported on this browser or no text to share.");
-        }
-    });
+        });
+    }
+    if (downloadBtn) {
+        downloadBtn.addEventListener("click", () => {
+            if (targetTextEl && targetTextEl.value) {
+                const blob = new Blob([targetTextEl.value], { type: "text/plain" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Blvertaling_${Date.now()}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                showToast("No translation to download.");
+            }
+        });
+    }
+    if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+            if (sourceTextEl) sourceTextEl.value = "";
+            if (targetTextEl) targetTextEl.value = "";
+            if (dictionaryDiv) dictionaryDiv.innerHTML = "";
+            updateCharCounter();
+        });
+    }
+    if (shareBtn) {
+        shareBtn.addEventListener("click", async () => {
+            if (targetTextEl && targetTextEl.value && navigator.share) {
+                try { await navigator.share({ title: "Blvertaling", text: targetTextEl.value }); }
+                catch(e) { console.log(e); }
+            } else { showToast("Sharing not supported."); }
+        });
+    }
+    if (ttsBtn) ttsBtn.addEventListener("click", () => speakText(targetTextEl ? targetTextEl.value : "", targetLangSelect ? targetLangSelect.value : "en"));
+    if (sttBtn) sttBtn.addEventListener("click", startStandardSTT);
+    if (continuousSpeechBtn) continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
+    if (darkModeToggle) {
+        darkModeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("dark");
+            saveToLocalStorage();
+        });
+    }
+    if (favoriteSaveBtn) favoriteSaveBtn.addEventListener("click", addToFavorites);
+    if (clearHistoryBtn) clearHistoryBtn.addEventListener("click", () => { historyList = []; saveToLocalStorage(); renderHistory(); });
+    if (clearFavoritesBtn) clearFavoritesBtn.addEventListener("click", () => { favoritesList = []; saveToLocalStorage(); renderFavorites(); });
+    if (ocrTranslateBtn) ocrTranslateBtn.addEventListener("click", handleImageTranslation);
+    if (askAiBtn) askAiBtn.addEventListener("click", aiQuery);
+    if (removeOcrPreview) removeOcrPreview.addEventListener("click", hideOcrPreview);
+    if (uiLangSelect) {
+        uiLangSelect.addEventListener("change", (e) => {
+            currentUILang = e.target.value;
+            localStorage.setItem("blv_ui_lang", currentUILang);
+            updateLanguageUI();
+            renderHistory();
+            renderFavorites();
+        });
+    }
+    if (lookupWordBtn && dictionaryWordInput) {
+        lookupWordBtn.addEventListener("click", async () => {
+            const word = dictionaryWordInput.value.trim();
+            if (!word) return;
+            if (dictionaryDiv) dictionaryDiv.innerHTML = "⏳...";
+            try {
+                const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const defs = data[0]?.meanings[0]?.definitions;
+                    if (defs && dictionaryDiv) {
+                        dictionaryDiv.innerHTML = `<strong>${word}</strong>:<br><ul>` + defs.slice(0,3).map(d => `<li style="padding:8px;margin:5px 0;">- ${d.definition}</li>`).join('') + `</ul>`;
+                    } else dictionaryDiv.innerHTML = "No definitions found.";
+                } else dictionaryDiv.innerHTML = "Word not found.";
+            } catch(e) { if(dictionaryDiv) dictionaryDiv.innerHTML = "Error fetching dictionary."; }
+        });
+    }
+    // AI Modal
+    if (aiChatBtn && aiModal && closeModalBtn && sendAiBtn && aiPrompt && aiChatLog) {
+        aiChatBtn.onclick = () => { aiModal.style.display = 'flex'; };
+        closeModalBtn.onclick = () => { aiModal.style.display = 'none'; };
+        sendAiBtn.onclick = () => {
+            const q = aiPrompt.value.trim();
+            if (!q) return;
+            aiChatLog.innerHTML += `<div style="background:var(--primary-color); color:white; padding:10px; border-radius:15px; align-self:flex-end;">${escapeHtml(q)}</div>`;
+            aiPrompt.value = '';
+            setTimeout(() => {
+                aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px; border-radius:15px; align-self:flex-start;">🤖 (AI demo) Your question: "${escapeHtml(q)}"</div>`;
+                aiChatLog.scrollTop = aiChatLog.scrollHeight;
+            }, 500);
+        };
+    }
+    if (ocrImageBtn) ocrImageBtn.addEventListener("click", () => { if(imageUpload) imageUpload.click(); });
 }
 
-if (ttsBtn) ttsBtn.addEventListener("click", () => speakText(targetTextEl ? targetTextEl.value : "", targetLangSelect ? targetLangSelect.value : "en"));
-if (sttBtn) sttBtn.addEventListener("click", startStandardSTT);
-if (continuousSpeechBtn) continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
-
-if (darkModeToggle) {
-    darkModeToggle.addEventListener("click", () => {
-        document.body.classList.toggle("dark");
-        saveToLocalStorage();
-    });
+// ======================= INITIALIZATION =======================
+function init() {
+    // Get DOM elements
+    sourceTextEl = document.getElementById("sourceText");
+    targetTextEl = document.getElementById("targetText");
+    sourceLangSelect = document.getElementById("sourceLang");
+    targetLangSelect = document.getElementById("targetLang");
+    swapBtn = document.getElementById("swapLangBtn");
+    copyBtn = document.getElementById("copyTargetBtn");
+    clearBtn = document.getElementById("clearTextBtn");
+    shareBtn = document.getElementById("shareTargetBtn");
+    downloadBtn = document.getElementById("downloadBtn");
+    ttsBtn = document.getElementById("textToSpeechBtn");
+    sttBtn = document.getElementById("speechToTextBtn");
+    continuousSpeechBtn = document.getElementById("continuousSpeechBtn");
+    charCounterSpan = document.getElementById("charCounter");
+    engineSelect = document.getElementById("engineSelect");
+    darkModeToggle = document.getElementById("darkModeToggle");
+    dictionaryDiv = document.getElementById("synonymsContent");
+    historyListEl = document.getElementById("historyList");
+    favoritesListEl = document.getElementById("favoritesList");
+    clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    clearFavoritesBtn = document.getElementById("clearFavoritesBtn");
+    favoriteSaveBtn = document.getElementById("favoriteSaveBtn");
+    imageUpload = document.getElementById("imageUploadInput");
+    ocrTranslateBtn = document.getElementById("ocrTranslateBtn");
+    ocrResultArea = document.getElementById("ocrResultArea");
+    aiQueryInput = document.getElementById("aiQueryInput");
+    askAiBtn = document.getElementById("askAiBtn");
+    aiAnswerArea = document.getElementById("aiAnswerArea");
+    translationSpinner = document.getElementById("translationSpinner");
+    ocrPreviewContainer = document.getElementById("ocrPreviewContainer");
+    ocrPreviewImg = document.getElementById("ocrPreviewImg");
+    removeOcrPreview = document.getElementById("removeOcrPreview");
+    uiLangSelect = document.getElementById("uiLangSelect");
+    aiModal = document.getElementById("aiModal");
+    aiChatLog = document.getElementById("aiChatLog");
+    aiPrompt = document.getElementById("aiPrompt");
+    sendAiBtn = document.getElementById("sendAiBtn");
+    closeModalBtn = document.getElementById("closeModalBtn");
+    aiChatBtn = document.getElementById("aiChatBtn");
+    ocrImageBtn = document.getElementById("ocrImageBtn");
+    lookupWordBtn = document.getElementById("lookupWordBtn");
+    dictionaryWordInput = document.getElementById("dictionaryWord");
+    
+    // Create spinner if missing
+    if (!translationSpinner && targetTextEl && targetTextEl.parentNode) {
+        const spinnerDiv = document.createElement('div');
+        spinnerDiv.id = 'translationSpinner';
+        spinnerDiv.className = 'spinner-container';
+        spinnerDiv.style.display = 'none';
+        spinnerDiv.innerHTML = '<div class="spinner"></div><span>Translating...</span>';
+        const actionRow = targetTextEl.parentNode.querySelector('.action-row');
+        if (actionRow) actionRow.insertBefore(spinnerDiv, actionRow.firstChild);
+        translationSpinner = spinnerDiv;
+    }
+    // Create OCR preview container if missing
+    if (!ocrPreviewContainer && sourceTextEl && sourceTextEl.parentNode) {
+        const previewDiv = document.createElement('div');
+        previewDiv.id = 'ocrPreviewContainer';
+        previewDiv.className = 'ocr-preview';
+        previewDiv.style.display = 'none';
+        previewDiv.innerHTML = '<div class="remove-preview" id="removeOcrPreview">✕</div><img id="ocrPreviewImg" alt="OCR Preview" style="max-width:100%; border-radius:16px;">';
+        sourceTextEl.parentNode.appendChild(previewDiv);
+        ocrPreviewContainer = previewDiv;
+        ocrPreviewImg = previewDiv.querySelector('#ocrPreviewImg');
+        removeOcrPreview = previewDiv.querySelector('.remove-preview');
+        if (removeOcrPreview) removeOcrPreview.addEventListener('click', () => { ocrPreviewContainer.style.display = 'none'; ocrPreviewImg.src = ''; });
+    }
+    // Create image upload input if missing
+    if (!imageUpload && ocrImageBtn) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.id = 'imageUploadInput';
+        input.accept = 'image/*';
+        input.style.display = 'none';
+        document.body.appendChild(input);
+        imageUpload = input;
+        if (ocrTranslateBtn) ocrTranslateBtn.addEventListener('click', handleImageTranslation);
+    }
+    
+    loadFromLocalStorage();
+    updateLanguageUI();
+    updateCharCounter();
+    initEventListeners();
+    // Preload Tesseract
+    if (typeof window.Tesseract === "undefined") {
+        const script = document.createElement('script');
+        script.src = CONFIG.TESSERACT_CDN;
+        document.head.appendChild(script);
+    }
 }
 
-if (favoriteSaveBtn) favoriteSaveBtn.addEventListener("click", addToFavorites);
-
-if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener("click", () => { 
-        historyList = []; 
-        saveToLocalStorage(); 
-        renderHistory(); 
-    });
-}
-
-if (clearFavoritesBtn) {
-    clearFavoritesBtn.addEventListener("click", () => { 
-        favoritesList = []; 
-        saveToLocalStorage(); 
-        renderFavorites(); 
-    });
-}
-
-if (ocrTranslateBtn) ocrTranslateBtn.addEventListener("click", handleImageTranslation);
-if (askAiBtn) askAiBtn.addEventListener("click", aiQuery);
-
-// ======================= BOOTSTRAP / PRELOADERS =======================
-// Preload Tesseract safely
-if (typeof window.Tesseract === "undefined") {
-    const script = document.createElement("script");
-    script.src = CONFIG.TESSERACT_CDN;
-    script.onload = () => {
-        console.log("Tesseract ready for OCR");
-        isTesseractReady = true;
-    };
-    script.onerror = () => console.error("Failed to load Tesseract JS.");
-    document.head.appendChild(script);
+// Start when DOM ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
 } else {
-    isTesseractReady = true;
+    init();
 }
-
-// Initialize UI
-initUI();
-loadFromLocalStorage();
-updateLanguageUI();
-updateCharCounter();

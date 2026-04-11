@@ -188,6 +188,57 @@
       100% { opacity: 1; }
     }
 
+    /* Spinner Styles */
+    .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(0,82,204,0.2);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-spinner {
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+    .spinner-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* OCR Image Preview */
+    .ocr-preview {
+      margin-top: 15px;
+      background: var(--secondary-bg);
+      border-radius: 20px;
+      padding: 10px;
+      position: relative;
+    }
+    .ocr-preview img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 16px;
+      display: block;
+      margin: 0 auto;
+    }
+    .remove-preview {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
     /* AI Modal Styling */
     #aiModal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
@@ -259,6 +310,12 @@
           <button id="clearSourceBtn" class="icon-btn" style="color:#ef4444;" title="سڕینەوە">✖</button>
         </div>
       </div>
+
+      <!-- OCR Preview Container -->
+      <div id="ocrPreviewContainer" style="display: none;" class="ocr-preview">
+        <div class="remove-preview" id="removeOcrPreview">✕</div>
+        <img id="ocrPreviewImg" alt="OCR Preview" style="max-width:100%; border-radius: 16px;">
+      </div>
     </div>
 
     <div class="card">
@@ -278,6 +335,10 @@
       <textarea id="targetText" rows="6" readonly placeholder="وەرگێڕانەکە لێرە دەردەکەوێت..." data-i18n-ph="targetPlaceholder"></textarea>
       
       <div class="action-row" style="justify-content: flex-end;">
+        <div id="translationSpinner" class="spinner-container" style="display: none;">
+          <div class="spinner"></div>
+          <span data-i18n="translating">وەردەگێڕێت...</span>
+        </div>
         <div class="action-buttons">
           <button id="speechOutputBtn" class="icon-btn" title="خوێندنەوە">🔊</button>
           <button id="copyTargetBtn" class="icon-btn" title="کۆپیکردن">📋</button>
@@ -373,7 +434,11 @@
       langDE: "🇩🇪 ئەڵمانی",
       langFR: "🇫🇷 فەڕەنسی",
       langES: "🇪🇸 ئیسپانی",
-      langFA: "🇮🇷 فارسی"
+      langFA: "🇮🇷 فارسی",
+      noHistory: "هێژا مێژوو نینە",
+      noFavorites: "هیچ دڵخوازێک نییە",
+      copySuccess: "📋 کۆپی کرا!",
+      translating: "وەردەگێڕێت..."
     },
     ku: {
       badgeText: "🔥 Lezgîntirîn wergera belaş 🔥",
@@ -406,7 +471,11 @@
       langDE: "🇩🇪 Almanî",
       langFR: "🇫🇷 Frensî",
       langES: "🇪🇸 Spanî",
-      langFA: "🇮🇷 Farisî"
+      langFA: "🇮🇷 Farisî",
+      noHistory: "Dîrok vala ye",
+      noFavorites: "Tu bijare tune",
+      copySuccess: "📋 Hate kopîkirin!",
+      translating: "Tê wergerandin..."
     },
     en: {
       badgeText: "🔥 Fastest Free Translation 🔥",
@@ -439,7 +508,11 @@
       langDE: "🇩🇪 German",
       langFR: "🇫🇷 French",
       langES: "🇪🇸 Spanish",
-      langFA: "🇮🇷 Persian"
+      langFA: "🇮🇷 Persian",
+      noHistory: "No history yet",
+      noFavorites: "No favorites added",
+      copySuccess: "📋 Copied!",
+      translating: "Translating..."
     },
     nl: {
       badgeText: "🔥 Snelste Gratis Vertaling 🔥",
@@ -472,7 +545,11 @@
       langDE: "🇩🇪 Duits",
       langFR: "🇫🇷 Frans",
       langES: "🇪🇸 Spaans",
-      langFA: "🇮🇷 Perzisch"
+      langFA: "🇮🇷 Perzisch",
+      noHistory: "Nog geen geschiedenis",
+      noFavorites: "Geen favorieten",
+      copySuccess: "📋 Gekopieerd!",
+      translating: "Bezig met vertalen..."
     }
   };
 
@@ -494,19 +571,22 @@
       if(langData[key]) el.placeholder = langData[key];
     });
 
-    // Update char counter specific
     let len = document.getElementById('sourceText').value.length;
     document.getElementById('charCounter').innerText = `${len} ${langData.chars}`;
+    document.querySelectorAll('#translationSpinner span').forEach(span => {
+      if(span.dataset.i18n === 'translating') span.innerText = langData.translating;
+    });
   }
 
   uiLangSelect.addEventListener('change', (e) => {
     currentUILang = e.target.value;
     localStorage.setItem('blv_ui_lang', currentUILang);
     updateUILanguage();
+    updateLists(); // refresh empty state texts
   });
   
-  // Apply language on start
   updateUILanguage();
+
   // ==================================================================
 
   const langNames = {
@@ -530,14 +610,10 @@
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${srcNorm}&tl=${tgtNorm}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
-      
       if (!res.ok) throw new Error(`Google API Error: ${res.status}`);
-      
       const data = await res.json();
       if (data && data[0]) return data[0].map(item => item[0]).join('');
-    } catch(e) { 
-      console.warn("Google translate mislukt, proberen met DeepL...", e); 
-    }
+    } catch(e) { console.warn("Google translate mislukt, proberen met DeepL...", e); }
     
     if(sourceLang !== 'auto') {
       const endpoints = [
@@ -548,26 +624,16 @@
         try {
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: { 
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify({ 
-              text: text, 
-              source_lang: sourceLang.toUpperCase(), 
-              target_lang: targetLang.toUpperCase() 
-            })
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, source_lang: sourceLang.toUpperCase(), target_lang: targetLang.toUpperCase() })
           });
           if (res.ok) {
             const data = await res.json();
             if(data.data) return data.data;
           }
-        } catch(e) {
-          console.warn(`DeepL Endpoint faalde: ${endpoint}`, e);
-        }
+        } catch(e) { console.warn(`DeepL Endpoint faalde: ${endpoint}`, e); }
       }
     }
-    
     return `[کێشە لە سێرڤەر - Fout bij verbinding met vertaalserver]`;
   };
 
@@ -594,6 +660,7 @@
   const targetText = document.getElementById('targetText');
   const swapLangs = document.getElementById('swapLangs');
   const charCounter = document.getElementById('charCounter');
+  const spinnerContainer = document.getElementById('translationSpinner');
   
   let history = JSON.parse(localStorage.getItem('trans_history') || '[]');
   let favorites = JSON.parse(localStorage.getItem('trans_favorites') || '[]');
@@ -601,27 +668,28 @@
   function updateLists() {
     localStorage.setItem('trans_history', JSON.stringify(history));
     localStorage.setItem('trans_favorites', JSON.stringify(favorites));
+    const langData = uiTranslations[currentUILang];
     
     const historyList = document.getElementById('historyList');
     historyList.innerHTML = history.length ? history.slice(0,10).map(item => `
       <li>
-        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${item.src.substring(0,30)}...</span></div>
+        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0,30))}...</span></div>
         <button class="icon-btn restore-history" data-src="${escapeHtml(item.src)}" data-tgt="${escapeHtml(item.tgt)}" data-sl="${item.srcLang}" data-tl="${item.tgtLang}" style="width:35px; height:35px;">↺</button>
       </li>
-    `).join('') : `<li><span style="color:#64748b;">-</span></li>`;
+    `).join('') : `<li><span style="color:#64748b;">${langData.noHistory}</span></li>`;
 
     const favList = document.getElementById('favoritesList');
     favList.innerHTML = favorites.length ? favorites.map((item, idx) => `
       <li>
-        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${item.src.substring(0,30)}...</span></div>
+        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0,30))}...</span></div>
         <button class="icon-btn delFav" data-idx="${idx}" style="color:#ef4444; width:35px; height:35px;">✖</button>
       </li>
-    `).join('') : `<li><span style="color:#64748b;">-</span></li>`;
+    `).join('') : `<li><span style="color:#64748b;">${langData.noFavorites}</span></li>`;
 
     document.querySelectorAll('.restore-history').forEach(btn => btn.onclick = (e) => {
       sourceText.value = btn.dataset.src; targetText.value = btn.dataset.tgt;
       sourceLang.value = btn.dataset.sl; targetLang.value = btn.dataset.tl;
-      charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
+      charCounter.innerText = `${sourceText.value.length} ${langData.chars}`;
       window.showToast('✅');
     });
     document.querySelectorAll('.delFav').forEach(btn => btn.onclick = (e) => {
@@ -635,6 +703,7 @@
     if (!src) { targetText.value = ''; return; }
     
     targetText.classList.remove('fade-update');
+    spinnerContainer.style.display = 'flex';
     try {
       let translated = await window.translateText(src, sourceLang.value, targetLang.value);
       targetText.value = translated;
@@ -647,6 +716,7 @@
         updateLists();
       }
     } catch(e) { targetText.value = '...'; }
+    finally { spinnerContainer.style.display = 'none'; }
   }
 
   sourceText.addEventListener('input', () => {
@@ -666,7 +736,7 @@
 
   document.getElementById('copyTargetBtn').onclick = () => {
     navigator.clipboard.writeText(targetText.value);
-    window.showToast('📋');
+    window.showToast(uiTranslations[currentUILang].copySuccess);
   };
 
   document.getElementById('favoriteBtn').onclick = () => {
@@ -691,28 +761,23 @@
     if (navigator.share) {
       try { await navigator.share({ title: 'Blvertaling', text: text }); } 
       catch(e) { console.log(e); }
-    } else {
-      window.showToast('⚠️');
-    }
+    } else { window.showToast('⚠️'); }
   };
 
   const speechInputBtn = document.getElementById('speechInputBtn');
   let isRecording = false;
   let recognition;
-  
   if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SpeechRec();
     recognition.continuous = true; 
     recognition.interimResults = true;
-    
     recognition.onstart = () => {
       isRecording = true;
       speechInputBtn.innerHTML = '🛑';
       speechInputBtn.style.background = '#ef4444';
       window.showToast('🎤...');
     };
-    
     recognition.onresult = (event) => {
       let finalTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
@@ -724,12 +789,9 @@
         performTranslation();
       }
     };
-    
     recognition.onerror = (e) => { window.showToast('⚠️'); stopRecording(); };
     recognition.onend = () => { if(isRecording) recognition.start(); else stopRecording(); };
-  } else {
-    speechInputBtn.style.display = 'none';
-  }
+  } else { speechInputBtn.style.display = 'none'; }
 
   function stopRecording() {
     isRecording = false;
@@ -737,7 +799,6 @@
     speechInputBtn.style.background = '#10b981';
     if(recognition) recognition.stop();
   }
-
   speechInputBtn.onclick = () => {
     if(!recognition) return;
     if(isRecording) { isRecording = false; recognition.stop(); window.showToast('🛑'); } 
@@ -775,30 +836,12 @@
     } catch(e) { resDiv.innerHTML = '⚠️'; }
   };
 
-  const aiModal = document.getElementById('aiModal');
-  const aiChatLog = document.getElementById('aiChatLog');
-  const aiPrompt = document.getElementById('aiPrompt');
+  // OCR with image preview
+  const ocrImageBtn = document.getElementById('ocrImageBtn');
+  const ocrPreviewContainer = document.getElementById('ocrPreviewContainer');
+  const ocrPreviewImg = document.getElementById('ocrPreviewImg');
+  const removeOcrPreview = document.getElementById('removeOcrPreview');
   
-  document.getElementById('aiChatBtn').onclick = () => {
-    aiModal.style.display = 'flex';
-    if(!aiChatLog.innerHTML) aiChatLog.innerHTML = `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖</div>`;
-  };
-  
-  document.getElementById('closeModalBtn').onclick = () => aiModal.style.display = 'none';
-  
-  document.getElementById('sendAiBtn').onclick = () => {
-    let q = aiPrompt.value.trim();
-    if (!q) return;
-    aiChatLog.innerHTML += `<div style="background:var(--primary-color); color:white; padding:10px 15px; border-radius:15px; align-self:flex-end; max-width:80%;">${escapeHtml(q)}</div>`;
-    aiPrompt.value = '';
-    
-    setTimeout(() => {
-      let answer = `💡`;
-      aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start; max-width:80%; border: 1px solid var(--border-color);">🤖 ${answer}</div>`;
-      aiChatLog.scrollTop = aiChatLog.scrollHeight;
-    }, 800);
-  };
-
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -809,7 +852,7 @@
     });
   }
 
-  document.getElementById('ocrImageBtn').onclick = async () => {
+  ocrImageBtn.onclick = async () => {
     window.showToast('⏳...');
     await loadTesseract();
     let input = document.createElement('input');
@@ -819,17 +862,44 @@
       if (!file) return;
       window.showToast('📷...');
       let img = new Image();
-      img.src = URL.createObjectURL(file);
+      const objectUrl = URL.createObjectURL(file);
+      img.src = objectUrl;
       img.onload = async () => {
+        ocrPreviewImg.src = objectUrl;
+        ocrPreviewContainer.style.display = 'block';
         let result = await window.Tesseract.recognize(img, 'eng+nld+kur', { logger: m => {} });
         sourceText.value = result.data.text;
         charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
         performTranslation();
-        URL.revokeObjectURL(img.src);
         window.showToast('✅');
       };
     };
     input.click();
+  };
+  
+  removeOcrPreview.addEventListener('click', () => {
+    ocrPreviewContainer.style.display = 'none';
+    ocrPreviewImg.src = '';
+  });
+
+  const aiModal = document.getElementById('aiModal');
+  const aiChatLog = document.getElementById('aiChatLog');
+  const aiPrompt = document.getElementById('aiPrompt');
+  document.getElementById('aiChatBtn').onclick = () => {
+    aiModal.style.display = 'flex';
+    if(!aiChatLog.innerHTML) aiChatLog.innerHTML = `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖</div>`;
+  };
+  document.getElementById('closeModalBtn').onclick = () => aiModal.style.display = 'none';
+  document.getElementById('sendAiBtn').onclick = () => {
+    let q = aiPrompt.value.trim();
+    if (!q) return;
+    aiChatLog.innerHTML += `<div style="background:var(--primary-color); color:white; padding:10px 15px; border-radius:15px; align-self:flex-end; max-width:80%;">${escapeHtml(q)}</div>`;
+    aiPrompt.value = '';
+    setTimeout(() => {
+      let answer = `💡 (AI dema ku server tê girêdan dê bersivê bide)`;
+      aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start; max-width:80%; border: 1px solid var(--border-color);">🤖 ${answer}</div>`;
+      aiChatLog.scrollTop = aiChatLog.scrollHeight;
+    }, 800);
   };
 
   function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]); }
