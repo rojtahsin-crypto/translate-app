@@ -188,7 +188,7 @@ async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            const response = await fetch("https://deeplx.ache.workers.dev/translate", {
+            const response = await fetch("https://dplx.xi-xu.me/translate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
