@@ -2,6 +2,7 @@
    Blvertaling - Modern UI/UX Style Sheet
    Kurdish support | Dark/Light Mode | Animations
    Fully responsive & accessible
+   For use with the provided HTML structure
    ============================================ */
 
 /* ----- CSS Variables (Light Mode Default) ----- */
@@ -51,13 +52,13 @@ body.dark {
 body {
     background: var(--bg-body);
     color: var(--text-primary);
-    font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Kurdish', 'Noto Sans', Roboto, 'Helvetica Neue', sans-serif;
+    font-family: system-ui, -apple-system, 'Noto Sans Kurdish', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
     line-height: 1.5;
     transition: var(--transition);
     padding: 2rem 1.5rem;
 }
 
-/* ----- Smooth container ----- */
+/* ----- Container ----- */
 main, header, footer {
     max-width: 1400px;
     margin: 0 auto;
@@ -107,8 +108,8 @@ header p {
     transform: scale(0.97);
 }
 
-/* ----- Language & Engine Row (Grid) ----- */
-div[aria-label="Translation core"] > div:first-child {
+/* ----- Language & Engine Row ----- */
+.lang-row {
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
@@ -120,7 +121,7 @@ div[aria-label="Translation core"] > div:first-child {
     align-items: flex-end;
 }
 
-div[aria-label="Translation core"] > div:first-child > div {
+.lang-item {
     flex: 1;
     min-width: 160px;
 }
@@ -135,7 +136,7 @@ label {
     margin-bottom: 0.3rem;
 }
 
-select, button, .btn-like {
+select, button {
     background: var(--bg-card);
     border: 1px solid var(--border-light);
     padding: 0.7rem 1rem;
@@ -169,7 +170,7 @@ select:hover, button:hover {
 }
 
 /* Flag styling */
-#sourceLangFlag, #targetLangFlag {
+.flag-icon {
     display: inline-flex;
     align-items: center;
     margin-left: 0.5rem;
@@ -177,8 +178,8 @@ select:hover, button:hover {
     vertical-align: middle;
 }
 
-/* Kurdish flag custom style (applied via JS but CSS ready) */
-.kurdish-flag, .flag-kurdistan {
+/* Kurdish flag custom style */
+.kurdish-flag {
     display: inline-flex;
     width: 28px;
     height: 18px;
@@ -194,7 +195,7 @@ select:hover, button:hover {
 }
 
 /* ----- Text boxes area (source & target) ----- */
-div[aria-label="Translation core"] > div:nth-child(2) {
+.text-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.8rem;
@@ -202,7 +203,7 @@ div[aria-label="Translation core"] > div:nth-child(2) {
 }
 
 @media (max-width: 760px) {
-    div[aria-label="Translation core"] > div:nth-child(2) {
+    .text-grid {
         grid-template-columns: 1fr;
         gap: 1.2rem;
     }
@@ -228,17 +229,13 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
 }
 
-#sourceText {
-    font-weight: 450;
-}
-
 #targetText {
     background: var(--bg-surface);
     font-weight: 500;
 }
 
 /* action buttons inside translation rows */
-div[aria-label="Translation core"] > div:nth-child(2) > div > div {
+.btn-group {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
@@ -246,7 +243,7 @@ div[aria-label="Translation core"] > div:nth-child(2) > div > div {
     justify-content: flex-start;
 }
 
-button {
+.btn-group button {
     background: var(--bg-surface);
     border: 1px solid var(--border-light);
     padding: 0.5rem 1rem;
@@ -284,7 +281,7 @@ button {
 }
 
 /* ----- Advanced tools: Image OCR + AI Q&A (grid) ----- */
-section[aria-label="Advanced tools"] {
+.advanced-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
@@ -292,12 +289,12 @@ section[aria-label="Advanced tools"] {
 }
 
 @media (max-width: 720px) {
-    section[aria-label="Advanced tools"] {
+    .advanced-grid {
         grid-template-columns: 1fr;
     }
 }
 
-section[aria-label="Advanced tools"] > div {
+.advanced-card {
     background: var(--bg-surface);
     border-radius: var(--radius-card);
     padding: 1.4rem;
@@ -323,7 +320,7 @@ section[aria-label="Advanced tools"] > div {
 }
 
 /* ----- History & Favorites (two columns) ----- */
-main > div:has(#historyList, #favoritesList) {
+.history-fav {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
@@ -331,12 +328,12 @@ main > div:has(#historyList, #favoritesList) {
 }
 
 @media (max-width: 720px) {
-    main > div:has(#historyList, #favoritesList) {
+    .history-fav {
         grid-template-columns: 1fr;
     }
 }
 
-section[aria-label="Translation history"], section[aria-label="Favorites"] {
+.history-fav > div {
     background: var(--bg-surface);
     border-radius: var(--radius-card);
     padding: 1.2rem;
@@ -415,11 +412,7 @@ footer p:first-child {
     color: var(--text-primary);
 }
 
-/* ----- Animations for UI transitions (fade, slide) ----- */
-.fade-transition {
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
+/* ----- Animations for UI transitions ----- */
 .slide-up {
     animation: slideUp 0.25s ease-out;
 }
@@ -436,7 +429,7 @@ footer p:first-child {
 }
 
 /* Apply subtle entrance for cards */
-section, #dictionaryArea, div[aria-label="Translation core"] > div:first-child {
+.advanced-card, #dictionaryArea, .lang-row, .history-fav > div {
     animation: fadeSlide 0.3s ease;
 }
 
@@ -445,7 +438,7 @@ section, #dictionaryArea, div[aria-label="Translation core"] > div:first-child {
     to { opacity: 1; transform: translateY(0);}
 }
 
-/* Scrollbar styling for modern look */
+/* Scrollbar styling */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -461,7 +454,7 @@ section, #dictionaryArea, div[aria-label="Translation core"] > div:first-child {
     border-radius: 10px;
 }
 
-/* Button active & focus styles */
+/* Button active state */
 button:active {
     transform: scale(0.96);
 }
@@ -478,14 +471,6 @@ button:active {
     font-family: 'Noto Sans Kurdish', 'Segoe UI', system-ui;
 }
 
-/* Character counter inline */
-#charCounter {
-    background: var(--bg-body);
-    border-radius: 40px;
-    padding: 0.2rem 0.8rem;
-    font-size: 0.7rem;
-}
-
 /* Image OCR preview area */
 #ocrPreviewArea img {
     max-width: 100%;
@@ -493,12 +478,12 @@ button:active {
     margin-top: 0.5rem;
 }
 
-/* dictionary area extra polish */
+/* Dictionary area accent */
 #dictionaryArea strong {
     color: var(--accent);
 }
 
-/* responsive spacing for mobile */
+/* Responsive adjustments for mobile */
 @media (max-width: 540px) {
     body {
         padding: 1rem;
@@ -509,5 +494,8 @@ button:active {
     }
     textarea {
         font-size: 0.9rem;
+    }
+    header h1 {
+        font-size: 1.6rem;
     }
 }

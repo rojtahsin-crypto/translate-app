@@ -1,11 +1,11 @@
-/* =====================================================
-   Blvertaling — Complete Frontend JavaScript
-   Features: Real‑time translation (DeepL / Google), 
-   Auto‑detect, TTS, STT (Standard + Continuous),
-   History, Favorites, OCR Image Translation, AI Q&A,
-   Dictionary / Synonyms, Dark Mode, Swap, Copy, Share,
-   Character Counter, Kurdish Flag & Full RTL support.
-   ===================================================== */
+// =====================================================
+// Blvertaling — Complete Frontend JavaScript
+// Features: Real‑time translation (DeepL / Google), 
+// Auto‑detect, TTS, STT (Standard + Continuous),
+// History, Favorites, OCR Image Translation, AI Q&A,
+// Dictionary / Synonyms, Dark Mode, Swap, Copy, Share,
+// Character Counter, Kurdish Flag & RTL support.
+// =====================================================
 
 // ======================= GLOBAL STATE =======================
 let currentSourceText = "";
@@ -72,13 +72,11 @@ function loadFromLocalStorage() {
 function updateLanguageFlags() {
     const sourceLang = sourceLangSelect.options[sourceLangSelect.selectedIndex]?.value;
     const targetLang = targetLangSelect.options[targetLangSelect.selectedIndex]?.value;
-    // source flag
     if (sourceLang === "KU") {
         sourceFlagSpan.innerHTML = '<span class="kurdish-flag" title="Flag of Kurdistan"></span> ❤️🤍💛🤍💚';
     } else {
         sourceFlagSpan.innerHTML = "🏳️";
     }
-    // target flag
     if (targetLang === "KU") {
         targetFlagSpan.innerHTML = '<span class="kurdish-flag" title="Flag of Kurdistan"></span> ❤️🤍💛🤍💚';
     } else {
@@ -92,7 +90,7 @@ function updateCharCounter() {
     charCounterSpan.innerText = `${len} character${len !== 1 ? "s" : ""}`;
 }
 
-// Add to history (avoid duplicates: keep last 50)
+// Add to history (keep last 50)
 function addToHistory(source, target, sourceLang, targetLang) {
     if (!source.trim() || !target.trim()) return;
     const entry = {
@@ -113,7 +111,7 @@ function renderHistory() {
     }
     historyListEl.innerHTML = historyList.map((item, idx) => `
         <li data-idx="${idx}">
-            <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${item.source.substring(0, 50)}...<br>${item.target.substring(0, 50)}</span>
+            <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${escapeHtml(item.source.substring(0, 50))}...<br>${escapeHtml(item.target.substring(0, 50))}</span>
             <button class="restore-history-btn" data-source="${escapeHtml(item.source)}" data-target="${escapeHtml(item.target)}" data-sourcelang="${item.sourceLang}" data-targetlang="${item.targetLang}">↺ Use</button>
         </li>
     `).join("");
@@ -144,7 +142,7 @@ function renderFavorites() {
     }
     favoritesListEl.innerHTML = favoritesList.map((item, idx) => `
         <li data-favidx="${idx}">
-            <span><strong>${item.sourceLang} → ${item.targetLang}</strong><br>${item.source.substring(0, 50)}<br>➡ ${item.target.substring(0, 50)}</span>
+            <span><strong>${escapeHtml(item.sourceLang)} → ${escapeHtml(item.targetLang)}</strong><br>${escapeHtml(item.source.substring(0, 50))}<br>➡ ${escapeHtml(item.target.substring(0, 50))}</span>
             <button class="remove-fav-btn" data-idx="${idx}">❌</button>
         </li>
     `).join("");
@@ -176,7 +174,6 @@ function addToFavorites() {
     renderFavorites();
 }
 
-// Escape HTML helper
 function escapeHtml(str) {
     return str.replace(/[&<>]/g, function(m) {
         if (m === "&") return "&amp;";
@@ -191,7 +188,6 @@ async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            // DeepLX endpoint
             const response = await fetch("https://deeplx.ache.workers.dev/translate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -205,7 +201,6 @@ async function translateText(text, sourceLang, targetLang, engine) {
             const data = await response.json();
             return data.data || data.translations?.[0]?.text || "";
         } else {
-            // Google Translate (unofficial but reliable)
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang === "auto" ? "auto" : sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
             const res = await fetch(url);
             const json = await res.json();
@@ -234,15 +229,11 @@ async function triggerTranslation(force = false) {
     const engine = engineSelect.value;
     currentEngine = engine;
 
-    // auto-detect simulation for source = auto
-    if (sourceLang === "auto" && sourceText.trim()) {
-        // quick detect using simple heuristics? Not needed, API handles auto.
-    }
     const translated = await translateText(sourceText, sourceLang, targetLang, engine);
     targetTextEl.value = translated;
     currentTargetText = translated;
     addToHistory(sourceText, translated, sourceLang, targetLang);
-    // Dictionary check for single word (no spaces, length > 2)
+    // Dictionary check for single word
     if (sourceText.trim().split(/\s+/).length === 1 && sourceText.trim().length > 1) {
         fetchDictionary(sourceText.trim(), sourceLang);
     } else {
@@ -250,7 +241,6 @@ async function triggerTranslation(force = false) {
     }
 }
 
-// Dictionary & Synonyms (English primary, multi-language fallback)
 async function fetchDictionary(word, langCode) {
     if (langCode === "EN" || langCode === "en") {
         try {
@@ -270,8 +260,7 @@ async function fetchDictionary(word, langCode) {
             }
         } catch(e) {}
     }
-    // fallback: use a simple translation + mock
-    dictionaryDiv.innerHTML = `📖 "${word}" — try selecting English for richer dictionary, or use AI Q&A for deeper explanation.`;
+    dictionaryDiv.innerHTML = `📖 "${escapeHtml(word)}" — try selecting English for richer dictionary, or use AI Q&A for deeper explanation.`;
 }
 
 // ======================= SPEECH (TTS & STT) =======================
@@ -281,10 +270,13 @@ function speakText(text, langCode) {
     utterance.lang = langCode.toLowerCase();
     utterance.rate = 0.9;
     utterance.pitch = 1.0;
-    utterance.volume = 1;
-    // select better voice
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
+}
+
+function mapLangToSpeech(langCode) {
+    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", IT: "it-IT", PT: "pt-PT", RU: "ru-RU", ZH: "zh-CN", JA: "ja-JP", AR: "ar-EG", TR: "tr-TR" };
+    return map[langCode] || "en-US";
 }
 
 function startStandardSTT() {
@@ -354,11 +346,6 @@ function startContinuousSpeech() {
     continuousSpeechBtn.innerText = "🔴 Stop Continuous";
 }
 
-function mapLangToSpeech(langCode) {
-    const map = { EN: "en-US", NL: "nl-NL", KU: "ku", DE: "de-DE", FR: "fr-FR", ES: "es-ES", IT: "it-IT", PT: "pt-PT", RU: "ru-RU", ZH: "zh-CN", JA: "ja-JP", AR: "ar-EG", TR: "tr-TR" };
-    return map[langCode] || "en-US";
-}
-
 // ======================= IMAGE TRANSLATION (OCR with Tesseract) =======================
 async function performOCR(imageFile) {
     return new Promise((resolve, reject) => {
@@ -383,7 +370,7 @@ async function handleImageTranslation() {
     try {
         const file = imageUpload.files[0];
         const extractedText = await performOCR(file);
-        ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${extractedText.substring(0, 500)}<br><br>`;
+        ocrResultArea.innerHTML = `<strong>Extracted Text:</strong><br>${escapeHtml(extractedText.substring(0, 500))}<br><br>`;
         if (extractedText.trim()) {
             sourceTextEl.value = extractedText;
             updateCharCounter();
@@ -397,7 +384,7 @@ async function handleImageTranslation() {
     }
 }
 
-// ======================= AI Q&A (simulated but intelligent) =======================
+// ======================= AI Q&A =======================
 async function aiQuery() {
     const query = aiQueryInput.value.trim();
     if (!query) {
@@ -413,11 +400,11 @@ async function aiQuery() {
     }
     let response = "";
     if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way") || lowerQuery.includes("rephrase")) {
-        response = `✨ Rephrased version (simulated): "${target}" could also be expressed as: "${target.split(" ").reverse().join(" ")}" — but I recommend using synonyms. For professional rephrasing, try changing tone.`;
+        response = `✨ Rephrased version (simulated): "${escapeHtml(target)}" could also be expressed as: "${escapeHtml(target.split(" ").reverse().join(" "))}" — but I recommend using synonyms. For professional rephrasing, try changing tone.`;
     } else if (lowerQuery.includes("formal")) {
-        response = `📌 Formal version: "${target}" can be written as: "It is recommended that ${target.toLowerCase()}" – adjust based on context.`;
+        response = `📌 Formal version: "${escapeHtml(target)}" can be written as: "It is recommended that ${target.toLowerCase()}" – adjust based on context.`;
     } else if (lowerQuery.includes("meaning")) {
-        response = `📖 The meaning: "${target}" conveys the idea of the original text. Use dictionary for deeper word analysis.`;
+        response = `📖 The meaning: "${escapeHtml(target)}" conveys the idea of the original text. Use dictionary for deeper word analysis.`;
     } else {
         response = `🤖 AI Insight: Based on your query, the translation seems accurate. Try to ask "rewrite informally" or "explain grammar".`;
     }
@@ -457,7 +444,7 @@ clearBtn.addEventListener("click", () => {
 shareBtn.addEventListener("click", async () => {
     if (targetTextEl.value && navigator.share) {
         await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
-    } else {
+    } else if (targetTextEl.value) {
         navigator.clipboard.writeText(targetTextEl.value);
         alert("Shared (copied to clipboard)");
     }
@@ -484,13 +471,15 @@ clearFavoritesBtn.addEventListener("click", () => {
 });
 ocrTranslateBtn.addEventListener("click", handleImageTranslation);
 askAiBtn.addEventListener("click", aiQuery);
-// Tesseract dynamic loading
+
+// Load Tesseract dynamically if not present
 if (typeof window.Tesseract === "undefined") {
     const script = document.createElement("script");
     script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    script.onload = () => console.log("Tesseract ready");
+    script.onload = () => console.log("Tesseract ready for OCR");
     document.head.appendChild(script);
 }
+
 // Initialization
 loadFromLocalStorage();
 updateLanguageFlags();
