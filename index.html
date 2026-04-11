@@ -337,27 +337,34 @@
     ES: "ئیسپانی", AR: "عەرەبی", FA: "فارسی"
   };
 
+  // OPGELOST: CKB (Sorani) correct toegewezen in plaats van alles naar "ku" (Kurmanji) te sturen
   function normalizeLang(lang) {
-    if (lang === "CKB" || lang === "KU") return "ku";
+    if (lang === "CKB") return "ckb"; 
+    if (lang === "KU") return "ku";
     if (lang === "auto") return "auto";
     return lang.toLowerCase();
   }
 
-  // کوالێتی وەرگێڕان بەکارهێنانی API جیاواز
+  // OPGELOST: Robuuste API-afhandeling (CORS errors en fallbacks)
   window.translateText = async (text, sourceLang, targetLang) => {
     if (!text.trim()) return "";
     const srcNorm = normalizeLang(sourceLang);
     const tgtNorm = normalizeLang(targetLang);
     
-    // یەکەم هەوڵ: Google Translate (خێرا و پشتگیری auto)
+    // Poging 1: Google Translate API (Meest stabiel voor Koerdische talen)
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${srcNorm}&tl=${tgtNorm}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
+      
+      if (!res.ok) throw new Error(`Google API Error: ${res.status}`);
+      
       const data = await res.json();
       if (data && data[0]) return data[0].map(item => item[0]).join('');
-    } catch(e) { console.warn("Google translate failed", e); }
+    } catch(e) { 
+      console.warn("Google translate mislukt, proberen met DeepL...", e); 
+    }
     
-    // دووەم هەوڵ: DeepLX API بۆ زمانە ئەوروپییەکان
+    // Poging 2: DeepLX API als fallback (voor voornamelijk Europese talen)
     if(sourceLang !== 'auto') {
       const endpoints = [
         "https://deeplx.ache.workers.dev/translate",
@@ -367,17 +374,28 @@
         try {
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, source_lang: sourceLang.toUpperCase(), target_lang: targetLang.toUpperCase() })
+            headers: { 
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({ 
+              text: text, 
+              source_lang: sourceLang.toUpperCase(), 
+              target_lang: targetLang.toUpperCase() 
+            })
           });
           if (res.ok) {
             const data = await res.json();
             if(data.data) return data.data;
           }
-        } catch(e) {}
+        } catch(e) {
+          console.warn(`DeepL Endpoint faalde: ${endpoint}`, e);
+        }
       }
     }
-    return `[هەڵە لە وەرگێڕان]`;
+    
+    // Foutmelding als beide API's down of geblokkeerd zijn
+    return `[کێشە لە سێرڤەر - Fout bij verbinding met vertaalserver]`;
   };
 
   window.showToast = (msg, duration=3000) => {
@@ -389,7 +407,7 @@
     setTimeout(() => { toast.style.opacity = '0'; setTimeout(()=>toast.remove(), 400); }, duration);
   };
 
-  // دۆخی تاریک و ڕووناک بە ئەنیمەیشن
+  // Dark/Light Mode
   if (localStorage.getItem('blv_dark') === 'dark') document.body.classList.add('dark');
   document.getElementById('darkModeToggle').onclick = () => {
     document.body.classList.toggle('dark');
@@ -442,7 +460,6 @@
     });
   }
 
-  // وەرگێڕانی هاوکات بە ئەنیمەیشن
   let debounceTimer;
   async function performTranslation() {
     let src = sourceText.value.trim();
@@ -455,7 +472,7 @@
       void targetText.offsetWidth; // trigger reflow
       targetText.classList.add('fade-update');
       
-      // Update history without duplicates
+      // Update history
       if(!history.length || history[0].src !== src) {
         history.unshift({ src, tgt: translated, srcLang: sourceLang.value, tgtLang: targetLang.value });
         if (history.length > 20) history.pop();
@@ -479,7 +496,7 @@
     performTranslation();
   });
 
-  // دوگمەکانی خوارەوەی دەقەکان
+  // Action Buttons
   document.getElementById('copyTargetBtn').onclick = () => {
     navigator.clipboard.writeText(targetText.value);
     window.showToast('📋 کۆپی کرا!');
@@ -512,7 +529,7 @@
     }
   };
 
-  // مایکرۆفۆن (Continuous Speech)
+  // Continuous Speech Input
   const speechInputBtn = document.getElementById('speechInputBtn');
   let isRecording = false;
   let recognition;
@@ -520,7 +537,7 @@
   if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SpeechRec();
-    recognition.continuous = true; // گوتنی بەردەوام
+    recognition.continuous = true; 
     recognition.interimResults = true;
     
     recognition.onstart = () => {
@@ -565,7 +582,7 @@
     }
   };
 
-  // خوێندنەوەی دەق TTS
+  // Text-to-Speech Output
   document.getElementById('speechOutputBtn').onclick = () => {
     let text = targetText.value;
     if (!text) return;
@@ -576,7 +593,7 @@
     window.speechSynthesis.speak(utterance);
   };
 
-  // فەرهەنگ
+  // Dictionary API
   document.getElementById('lookupWordBtn').onclick = async () => {
     let word = document.getElementById('dictionaryWord').value.trim();
     let resDiv = document.getElementById('dictionaryResult');
@@ -594,7 +611,7 @@
     } catch(e) { resDiv.innerHTML = 'هەڵە لە هێڵی ئینتەرنێت'; }
   };
 
-  // AI Modal
+  // AI Modal Actions
   const aiModal = document.getElementById('aiModal');
   const aiChatLog = document.getElementById('aiChatLog');
   const aiPrompt = document.getElementById('aiPrompt');
@@ -620,7 +637,7 @@
     }, 800);
   };
 
-  // وەرگێڕانی وێنە OCR
+  // OCR (Tesseract.js)
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve();
     return new Promise((res, rej) => {

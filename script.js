@@ -163,12 +163,11 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]));
 }
 
-// ======================= TRANSLATION CORE (YOUR OWN WORKER) =======================
+// ======================= TRANSLATION CORE =======================
 async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            // YOUR PERSONAL CLOUDFLARE WORKER (Vervang dit met jouw Worker URL als die anders is)
             const YOUR_WORKER_URL = "https://icy-thunder-ad88.workers.dev/translate";
             const response = await fetch(YOUR_WORKER_URL, {
                 method: "POST",
@@ -183,7 +182,6 @@ async function translateText(text, sourceLang, targetLang, engine) {
             const data = await response.json();
             return data.data || data.translations?.[0]?.text || "";
         } else {
-            // Google Translate fallback
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang === "auto" ? "auto" : sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
             const res = await fetch(url);
             const json = await res.json();
@@ -331,7 +329,6 @@ async function handleImageTranslation() {
     ocrResultArea.innerHTML = "⏳ OCR processing...";
     if (!window.Tesseract) {
         ocrResultArea.innerHTML = "⏳ Loading OCR library, please wait a moment and try again...";
-        // Try to load Tesseract dynamically
         const script = document.createElement("script");
         script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
         script.onload = () => {
@@ -360,12 +357,8 @@ async function handleImageTranslation() {
     }
 }
 
-// ======================= AI Q&A (REAL GEMINI API - FREE) =======================
-// NOTE: Get your free API key from https://aistudio.google.com/apikey
-// Replace "YOUR_GEMINI_API_KEY" below with your actual key.
-// If you don't have a key, the AI will fallback to simulated responses.
-
-const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; // <-- PUT YOUR FREE API KEY HERE
+// ======================= AI Q&A =======================
+const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"; 
 
 async function aiQuery() {
     const query = aiQueryInput.value.trim();
@@ -380,9 +373,7 @@ async function aiQuery() {
         return;
     }
 
-    // If no API key, use simulated but helpful responses
     if (GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
-        // Simulated but intelligent fallback
         const lowerQuery = query.toLowerCase();
         let response = "";
         if (lowerQuery.includes("rewrite") || lowerQuery.includes("another way")) {
@@ -398,7 +389,6 @@ async function aiQuery() {
         return;
     }
 
-    // Real Gemini API call
     try {
         const prompt = `You are a helpful translation assistant. The user asked: "${query}". The original text is: "${source}". The current translation is: "${target}". Answer the user's question about this translation concisely and helpfully.`;
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`, {
@@ -449,13 +439,20 @@ clearBtn.addEventListener("click", () => {
     currentTargetText = "";
     updateCharCounter();
 });
+
+// ئەوەی خوارەوە ئەو بەشە بوو کە تێکچوو بوو، ئێستا چاککراوە
 shareBtn.addEventListener("click", async () => {
     if (targetTextEl.value && navigator.share) {
-        await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
+        try {
+            await navigator.share({ title: "Blvertaling", text: targetTextEl.value });
+        } catch (error) {
+            console.log("Error sharing:", error);
+        }
     } else {
         alert("Sharing not supported on this browser.");
     }
 });
+
 ttsBtn.addEventListener("click", () => speakText(targetTextEl.value, targetLangSelect.value));
 sttBtn.addEventListener("click", startStandardSTT);
 continuousSpeechBtn.addEventListener("click", startContinuousSpeech);
