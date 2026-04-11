@@ -168,7 +168,8 @@ async function translateText(text, sourceLang, targetLang, engine) {
     if (!text.trim()) return "";
     try {
         if (engine === "deepl") {
-            const YOUR_WORKER_URL = "https://icy-thunder-ad88.workers.dev/translate";
+            // کێشەکە لێرەدا بوو، لینکەکە گۆڕدرا بۆ لینکە ڕاستەکە
+            const YOUR_WORKER_URL = "https://deeplx.ache.workers.dev/translate";
             const response = await fetch(YOUR_WORKER_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -440,7 +441,6 @@ clearBtn.addEventListener("click", () => {
     updateCharCounter();
 });
 
-// ئەوەی خوارەوە ئەو بەشە بوو کە تێکچوو بوو، ئێستا چاککراوە
 shareBtn.addEventListener("click", async () => {
     if (targetTextEl.value && navigator.share) {
         try {
