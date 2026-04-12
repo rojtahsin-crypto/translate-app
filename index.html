@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Blvertaling - وەرگێڕانی خێرا و بێبەرامبەر بە کوالێتی DeepL و Google.">
   <meta name="author" content="roj hawar">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e2f" media="(prefers-color-scheme: dark)">
   <title>Blvertaling — وەرگێڕانی پیشەیی بێ سنوور</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -403,42 +404,43 @@
   // ======================= UI LANGUAGE SYSTEM =======================
   const uiTranslations = {
     ckb: {
-      badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
-      darkModeBtn: "🌙 تاریک/ڕووناک",
-      sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
-      targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
-      chars: "پیت",
-      speechInputBtn: "🎤 قسەکردن",
-      favoriteBtn: "⭐ دڵخواز",
-      aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
-      ocrImageBtn: "📷 وەرگێڕانی وێنە",
-      dictTitle: "📖 فەرهەنگ و هاوواتا",
-      dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
-      lookupBtn: "گەڕان",
-      favHistTitle: "⭐ دڵخوازەکان & مێژوو",
-      clearHistoryBtn: "سڕینەوە",
-      favSubtitle: "دڵخوازەکان",
-      histSubtitle: "مێژوو",
-      aiModalTitle: "🤖 یاریدەری زیرەک",
-      aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
-      sendAiBtn: "ناردن",
-      dir: "rtl",
-      langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
-      langEN: "🇬🇧 ئینگلیزی",
-      langNL: "🇳🇱 هۆڵەندی",
-      langCKB: "☀️ کوردی (سۆرانی)",
-      langKU: "☀️ کوردی (کورمانجی)",
-      langAR: "🇸🇦 عەرەبی",
-      langTR: "🇹🇷 تورکی",
-      langDE: "🇩🇪 ئەڵمانی",
-      langFR: "🇫🇷 فەڕەنسی",
-      langES: "🇪🇸 ئیسپانی",
-      langFA: "🇮🇷 فارسی",
-      noHistory: "هێژا مێژوو نینە",
-      noFavorites: "هیچ دڵخوازێک نییە",
-      copySuccess: "📋 کۆپی کرا!",
-      translating: "وەردەگێڕێت..."
-    },
+  badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
+  darkModeBtn: "🌙 تاریک/ڕووناک",
+  sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
+  targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
+  chars: "پیت",
+  speechInputBtn: "🎤 قسەکردن",
+  favoriteBtn: "⭐ دڵخواز",
+  aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
+  ocrImageBtn: "📷 وەرگێڕانی وێنە",
+  dictTitle: "📖 فەرهەنگ و هاوواتا",
+  dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
+  lookupBtn: "گەڕان",
+  favHistTitle: "⭐ دڵخوازەکان & مێژوو",
+  clearHistoryBtn: "سڕینەوە",
+  favSubtitle: "دڵخوازەکان",
+  histSubtitle: "مێژوو",
+  aiModalTitle: "🤖 یاریدەری زیرەک",
+  aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
+  sendAiBtn: "ناردن",
+  dir: "rtl",
+  langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
+  langEN: "🇬🇧 ئینگلیزی",
+  langNL: "🇳🇱 هۆڵەندی",
+  langCKB: "☀️ کوردی (سۆرانی)",
+  langKU: "☀️ کوردی (کورمانجی)",
+  langAR: "🇸🇦 عەرەبی",
+  langTR: "🇹🇷 تورکی",
+  langDE: "🇩🇪 ئەڵمانی",
+  langFR: "🇫🇷 فەڕەنسی",
+  langES: "🇪🇸 ئیسپانی",
+  langFA: "🇮🇷 فارسی",
+  noHistory: "هێژا مێژوو نینە",
+  noFavorites: "هیچ دڵخوازێک نییە",
+  copySuccess: "📋 کۆپی کرا!",
+  translating: "وەردەگێڕێت...",
+  autoSwapError: "ناتوانیت زمانی خۆکار پێچەوانە بکەیتەوە",
+},
     ku: {
       badgeText: "🔥 Lezgîntirîn wergera belaş 🔥",
       darkModeBtn: "🌙 Tarî/Rohn",
@@ -474,7 +476,8 @@
       noHistory: "Dîrok vala ye",
       noFavorites: "Tu bijare tune",
       copySuccess: "📋 Hate kopîkirin!",
-      translating: "Tê wergerandin..."
+      translating: "Tê wergerandin...",
+      autoSwapError: "Tu nikarî zimanê otomatîk pêçewane bikî",
     },
     en: {
       badgeText: "🔥 Fastest Free Translation 🔥",
@@ -511,7 +514,8 @@
       noHistory: "No history yet",
       noFavorites: "No favorites added",
       copySuccess: "📋 Copied!",
-      translating: "Translating..."
+      translating: "Translating...",
+      autoSwapError: "Cannot swap when source language is Auto",
     },
     nl: {
       badgeText: "🔥 Snelste Gratis Vertaling 🔥",
@@ -548,7 +552,8 @@
       noHistory: "Nog geen geschiedenis",
       noFavorites: "Geen favorieten",
       copySuccess: "📋 Gekopieerd!",
-      translating: "Bezig met vertalen..."
+      translating: "Bezig met vertalen...",
+      autoSwapError: "Kan niet wisselen wanneer de brontaal Auto is",
     }
   };
 
@@ -558,7 +563,12 @@
 
   function updateUILanguage() {
     const langData = uiTranslations[currentUILang];
-    document.body.dir = langData.dir;
+    
+    // ئەم دێڕە کۆنەیە کە نابێت بسڕێتەوە (بۆ ئاراستەی ڕاست و چەپە)
+    document.body.dir = langData.dir; 
+    
+    // ئەمەش دێڕە نوێیەکەیە کە خۆت بە دروستی زیادیت کردووە
+    document.documentElement.lang = currentUILang;
     
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -642,7 +652,8 @@
     toast.className = 'toast';
     toast.innerText = msg;
     document.body.appendChild(toast);
-    setTimeout(() => { toast.style.opacity = '0'; setTimeout(()=>toast.remove(), 400); }, duration);
+    setTimeout(() => { toast.style.opacity = '0'; }, duration);
+  setTimeout(() => toast.remove(), duration + 400);
   };
 
   if (localStorage.getItem('blv_dark') === 'dark') document.body.classList.add('dark');
@@ -714,7 +725,9 @@
         if (history.length > 20) history.pop();
         updateLists();
       }
-    } catch(e) { targetText.value = '...'; }
+    } catch(e) { 
+  targetText.value = '[هەڵە: وەرگێڕان شکست هێنا - پشکنینی پەیوەندی ئینتەرنێت]'; 
+}
     finally { spinnerContainer.style.display = 'none'; }
   }
 
@@ -726,13 +739,26 @@
   
   [sourceLang, targetLang].forEach(el => el.addEventListener('change', performTranslation));
 
-  document.getElementById('swapLangs').addEventListener('click', () => {
-    if(sourceLang.value === 'auto') { window.showToast('⚠️'); return; }
-    [sourceLang.value, targetLang.value] = [targetLang.value, sourceLang.value];
-    [sourceText.value, targetText.value] = [targetText.value, sourceText.value];
+document.getElementById('swapLangs').addEventListener('click', () => {
+    // ئەگەر زمانەکە لەسەر 'auto' بێت، تەنها پەیامی هەڵەکە پیشان دەدات و ناوەستێت
+    if(sourceLang.value === 'auto') { 
+      window.showToast(uiTranslations[currentUILang].autoSwapError || '⚠️'); 
+      return; 
+    }
+    
+    // ئاڵوگۆڕکردنی زمانەکان (Swap)
+    const temp = sourceLang.value;
+    sourceLang.value = targetLang.value;
+    targetLang.value = temp;
+    
+    // ئاڵوگۆڕکردنی دەقەکان (ئەگەر هەبێت)
+    const tempText = sourceText.value;
+    sourceText.value = targetText.value;
+    targetText.value = tempText;
+    
+    // ئەنجامدانی وەرگێڕان دوای گۆڕینەکە
     performTranslation();
   });
-
   document.getElementById('copyTargetBtn').onclick = () => {
     navigator.clipboard.writeText(targetText.value);
     window.showToast(uiTranslations[currentUILang].copySuccess);
@@ -788,22 +814,46 @@
         performTranslation();
       }
     };
-    recognition.onerror = (e) => { window.showToast('⚠️'); stopRecording(); };
-    recognition.onend = () => { if(isRecording) recognition.start(); else stopRecording(); };
-  } else { speechInputBtn.style.display = 'none'; }
+    recognition.onerror = (e) => { 
+    window.showToast('⚠️'); 
+    stopRecording(); 
+  };
+  recognition.onend = () => { 
+    stopRecording(); 
+  };
+} else { 
+  speechInputBtn.style.display = 'none'; 
+}
 
   function stopRecording() {
     isRecording = false;
     speechInputBtn.innerHTML = uiTranslations[currentUILang].speechInputBtn;
     speechInputBtn.style.background = '#10b981';
     if(recognition) recognition.stop();
+}
+  
+  function getSpeechLang(lang) {
+    switch(lang) {
+      case 'EN': return 'en-US';
+      case 'NL': return 'nl-NL';
+      case 'TR': return 'tr-TR';
+      case 'DE': return 'de-DE';
+      case 'FR': return 'fr-FR';
+      case 'ES': return 'es-ES';
+      case 'AR': return 'ar-EG';
+      case 'FA': return 'fa-IR';
+      default: return 'en-US'; 
+    }
   }
+
   speechInputBtn.onclick = () => {
     if(!recognition) return;
-    if(isRecording) { isRecording = false; recognition.stop(); window.showToast('🛑'); } 
-    else {
-      let langCode = sourceLang.value === 'CKB' ? 'ckb' : (sourceLang.value === 'KU' ? 'ku' : (sourceLang.value === 'NL' ? 'nl-NL' : 'en-US'));
-      recognition.lang = langCode;
+    if(isRecording) { 
+      isRecording = false; 
+      recognition.stop(); 
+      window.showToast('🛑'); 
+    } else {
+      recognition.lang = getSpeechLang(sourceLang.value);
       recognition.start();
     }
   };
