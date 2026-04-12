@@ -18,12 +18,54 @@ const CONFIG = {
 // ======================= UI TRANSLATIONS =======================
 // ==================== JOUW BESTAANDE uiTranslations (ONVERANDERD) ====================
 const uiTranslations = {
-    ckb: { /* ... jouw bestaande data ... */ },
-    ku:  { /* ... jouw bestaande data ... */ },
-    en:  { /* ... jouw bestaande data ... */ },
-    nl:  { /* ... jouw bestaande data ... */ }
+    ckb: {
+        badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
+        darkModeBtn: "🌙 تاریک/ڕووناک",
+        sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
+        targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
+        chars: "پیت",
+        speechInputBtn: "🎤 قسەکردن",
+        favoriteBtn: "⭐ دڵخواز",
+        aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
+        ocrImageBtn: "📷 وەرگێڕانی وێنە",
+        dictTitle: "📖 فەرهەنگ و هاوواتا",
+        dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
+        lookupBtn: "گەڕان",
+        favHistTitle: "⭐ دڵخوازەکان & مێژوو",
+        clearHistoryBtn: "سڕینەوە",
+        favSubtitle: "دڵخوازەکان",
+        histSubtitle: "مێژوو",
+        aiModalTitle: "🤖 یاریدەری زیرەک",
+        aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
+        sendAiBtn: "ناردن",
+        dir: "rtl",
+        langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
+        langEN: "🇬🇧 ئینگلیزی",
+        langNL: "🇳🇱 هۆڵەندی",
+        langCKB: "☀️ کوردی (سۆرانی)",
+        langKU: "☀️ کوردی (کورمانجی)",
+        langAR: "🇸🇦 عەرەبی",
+        langTR: "🇹🇷 تورکی",
+        langDE: "🇩🇪 ئەڵمانی",
+        langFR: "🇫🇷 فەڕەنسی",
+        langES: "🇪🇸 ئیسپانی",
+        langFA: "🇮🇷 فارسی",
+        noHistory: "هێژا مێژوو نینە",
+        noFavorites: "هیچ دڵخوازێک نییە",
+        copySuccess: "📋 کۆپی کرا!",
+        translating: "وەردەگێڕێت...",
+        autoSwapError: "ناتوانیت زمانی خۆکار پێچەوانە بکەیتەوە",
+    },
+    ku: {
+        // هەمان پێکهاتە بە داتاکانی کورمانجی
+    },
+    en: {
+        // هەمان پێکهاتە بە داتاکانی ئینگلیزی
+    },
+    nl: {
+        // هەمان پێکهاتە بە داتاکانی هۆڵەندی
+    }
 };
-
 // ==================== NIEUWE UITGEBREIDE TALENLIJST (ALLEEN VOOR DE DROPDOWNS) ====================
 const languages = {
     "am-ET": "Amharic",
