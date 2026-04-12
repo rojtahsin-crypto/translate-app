@@ -401,46 +401,45 @@
 (function() {
   console.log("🚀 Blvertaling Initialized");
 
-  // ======================= UI LANGUAGE SYSTEM =======================
   const uiTranslations = {
     ckb: {
-  badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
-  darkModeBtn: "🌙 تاریک/ڕووناک",
-  sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
-  targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
-  chars: "پیت",
-  speechInputBtn: "🎤 قسەکردن",
-  favoriteBtn: "⭐ دڵخواز",
-  aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
-  ocrImageBtn: "📷 وەرگێڕانی وێنە",
-  dictTitle: "📖 فەرهەنگ و هاوواتا",
-  dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
-  lookupBtn: "گەڕان",
-  favHistTitle: "⭐ دڵخوازەکان & مێژوو",
-  clearHistoryBtn: "سڕینەوە",
-  favSubtitle: "دڵخوازەکان",
-  histSubtitle: "مێژوو",
-  aiModalTitle: "🤖 یاریدەری زیرەک",
-  aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
-  sendAiBtn: "ناردن",
-  dir: "rtl",
-  langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
-  langEN: "🇬🇧 ئینگلیزی",
-  langNL: "🇳🇱 هۆڵەندی",
-  langCKB: "☀️ کوردی (سۆرانی)",
-  langKU: "☀️ کوردی (کورمانجی)",
-  langAR: "🇸🇦 عەرەبی",
-  langTR: "🇹🇷 تورکی",
-  langDE: "🇩🇪 ئەڵمانی",
-  langFR: "🇫🇷 فەڕەنسی",
-  langES: "🇪🇸 ئیسپانی",
-  langFA: "🇮🇷 فارسی",
-  noHistory: "هێژا مێژوو نینە",
-  noFavorites: "هیچ دڵخوازێک نییە",
-  copySuccess: "📋 کۆپی کرا!",
-  translating: "وەردەگێڕێت...",
-  autoSwapError: "ناتوانیت زمانی خۆکار پێچەوانە بکەیتەوە",
-},
+      badgeText: "🔥 خێراترین وەرگێڕانی بێبەرامبەر 🔥",
+      darkModeBtn: "🌙 تاریک/ڕووناک",
+      sourcePlaceholder: "دەق لێرە بنووسە بۆ وەرگێڕان...",
+      targetPlaceholder: "وەرگێڕانەکە لێرە دەردەکەوێت...",
+      chars: "پیت",
+      speechInputBtn: "🎤 قسەکردن",
+      favoriteBtn: "⭐ دڵخواز",
+      aiChatBtn: "🤖 پرسیار و وەڵامی زیرەک",
+      ocrImageBtn: "📷 وەرگێڕانی وێنە",
+      dictTitle: "📖 فەرهەنگ و هاوواتا",
+      dictPlaceholder: "وشەیەک بنووسە بە ئینگلیزی...",
+      lookupBtn: "گەڕان",
+      favHistTitle: "⭐ دڵخوازەکان & مێژوو",
+      clearHistoryBtn: "سڕینەوە",
+      favSubtitle: "دڵخوازەکان",
+      histSubtitle: "مێژوو",
+      aiModalTitle: "🤖 یاریدەری زیرەک",
+      aiPromptPlaceholder: "پرسیارێک بنووسە دەربارەی وشە یان ڕێزمان...",
+      sendAiBtn: "ناردن",
+      dir: "rtl",
+      langAuto: "🔍 دۆزینەوەی ئۆتۆماتیکی",
+      langEN: "🇬🇧 ئینگلیزی",
+      langNL: "🇳🇱 هۆڵەندی",
+      langCKB: "☀️ کوردی (سۆرانی)",
+      langKU: "☀️ کوردی (کورمانجی)",
+      langAR: "🇸🇦 عەرەبی",
+      langTR: "🇹🇷 تورکی",
+      langDE: "🇩🇪 ئەڵمانی",
+      langFR: "🇫🇷 فەڕەنسی",
+      langES: "🇪🇸 ئیسپانی",
+      langFA: "🇮🇷 فارسی",
+      noHistory: "هێژا مێژوو نینە",
+      noFavorites: "هیچ دڵخوازێک نییە",
+      copySuccess: "📋 کۆپی کرا!",
+      translating: "وەردەگێڕێت...",
+      autoSwapError: "ناتوانیت زمانی خۆکار پێچەوانە بکەیتەوە",
+    },
     ku: {
       badgeText: "🔥 Lezgîntirîn wergera belaş 🔥",
       darkModeBtn: "🌙 Tarî/Rohn",
@@ -557,46 +556,90 @@
     }
   };
 
+  const languages = {
+    "ckb": "کوردی (سۆرانی)", "ku": "Kurdî (Kurmancî)", "en-GB": "English",
+    "nl-NL": "Nederlands", "fa-IR": "فارسی", "ar-SA": "العربية", "tr-TR": "Türkçe",
+    "de-DE": "Deutsch", "fr-FR": "Français", "es-ES": "Español", "it-IT": "Italiano",
+    "pt-PT": "Português", "ru-RU": "Русский", "zh-CN": "中文 (简体)", "zh-TW": "中文 (繁體)",
+    "ja-JP": "日本語", "ko-KR": "한국어", "hi-IN": "हिन्दी", "ur-PK": "اردو", "he-IL": "עברית",
+    "el-GR": "Ελληνικά", "sv-SE": "Svenska", "da-DK": "Dansk", "no-NO": "Norsk",
+    "fi-FI": "Suomi", "pl-PL": "Polski", "cs-CZ": "Čeština", "sk-SK": "Slovenčina",
+    "hu-HU": "Magyar", "ro-RO": "Română", "bg-BG": "Български", "sr-RS": "Српски",
+    "hr-HR": "Hrvatski", "bs-BA": "Bosanski", "sq-AL": "Shqip", "mk-MK": "Македонски",
+    "lt-LT": "Lietuvių", "lv-LV": "Latviešu", "et-EE": "Eesti", "uk-UA": "Українська",
+    "ka-GE": "ქართული", "hy-AM": "Հայերեն", "az-AZ": "Azərbaycanca", "kk-KZ": "Қазақша",
+    "uz-UZ": "Oʻzbek", "tk-TM": "Türkmençe", "mn-MN": "Монгол", "th-TH": "ไทย",
+    "lo-LA": "ລາວ", "my-MM": "မြန်မာ", "km-KH": "ខ្មែរ", "vi-VN": "Tiếng Việt",
+    "id-ID": "Bahasa Indonesia", "ms-MY": "Bahasa Melayu", "tl-PH": "Tagalog",
+    "ceb-PH": "Cebuano", "sw-KE": "Kiswahili", "am-ET": "አማርኛ", "ti-ET": "ትግርኛ",
+    "so-SO": "Soomaali", "ha-NE": "Hausa", "yo-NG": "Yorùbá", "ig-NG": "Igbo",
+    "zu-ZA": "isiZulu", "xh-ZA": "isiXhosa", "af-ZA": "Afrikaans", "ca-ES": "Català",
+    "gl-ES": "Galego", "eu-ES": "Euskara", "ga-IE": "Gaeilge", "cy-GB": "Cymraeg",
+    "gd-GB": "Gàidhlig", "is-IS": "Íslenska", "mt-MT": "Malti", "ne-NP": "नेपाली",
+    "si-LK": "සිංහල", "ta-LK": "தமிழ்", "te-IN": "తెలుగు", "ml-IN": "മലയാളം",
+    "kn-IN": "ಕನ್ನಡ", "mr-IN": "मराठी", "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ",
+    "bn-IN": "বাংলা", "or-IN": "ଓଡ଼ିଆ", "as-IN": "অসমীয়া", "bo-CN": "བོད་ཡིག",
+    "dz-BT": "ཇོང་ཁ", "ky-KG": "Кыргызча", "tg-TJ": "Тоҷикӣ", "ps-PK": "پښتو",
+    "sd-PK": "سنڌي", "la-VA": "Latina", "mi-NZ": "Māori", "sm-WS": "Gagana Sāmoa",
+    "to-TO": "Lea faka-Tonga", "fj-FJ": "Na Vosa Vakaviti", "haw-US": "ʻŌlelo Hawaiʻi",
+    "gn-PY": "Avañe'ẽ", "qu-PE": "Runasimi", "ay-BO": "Aymar aru"
+  };
+
+  function populateLanguageSelects() {
+    const sourceSelect = document.getElementById('sourceLang');
+    const targetSelect = document.getElementById('targetLang');
+    if (!sourceSelect || !targetSelect) return;
+    sourceSelect.innerHTML = '<option value="auto" data-i18n="langAuto">🔍 دۆزینەوەی ئۆتۆماتیکی</option>';
+    targetSelect.innerHTML = '';
+    for (const [code, name] of Object.entries(languages)) {
+      sourceSelect.appendChild(new Option(name, code));
+      targetSelect.appendChild(new Option(name, code));
+    }
+    sourceSelect.value = 'en-GB';
+    targetSelect.value = 'ckb';
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', populateLanguageSelects);
+  } else {
+    populateLanguageSelects();
+  }
+
   let currentUILang = localStorage.getItem('blv_ui_lang') || 'ckb';
   const uiLangSelect = document.getElementById('uiLangSelect');
-  uiLangSelect.value = currentUILang;
+  if (uiLangSelect) uiLangSelect.value = currentUILang;
 
   function updateUILanguage() {
     const langData = uiTranslations[currentUILang];
-    
-    // ئەم دێڕە کۆنەیە کە نابێت بسڕێتەوە (بۆ ئاراستەی ڕاست و چەپە)
-    document.body.dir = langData.dir; 
-    
-    // ئەمەش دێڕە نوێیەکەیە کە خۆت بە دروستی زیادیت کردووە
+    if (!langData) return;
+    document.body.dir = langData.dir;
     document.documentElement.lang = currentUILang;
-    
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if(langData[key]) el.innerText = langData[key];
+      if (langData[key]) el.innerText = langData[key];
     });
-
     document.querySelectorAll('[data-i18n-ph]').forEach(el => {
       const key = el.getAttribute('data-i18n-ph');
-      if(langData[key]) el.placeholder = langData[key];
+      if (langData[key]) el.placeholder = langData[key];
     });
-
-    let len = document.getElementById('sourceText').value.length;
-    document.getElementById('charCounter').innerText = `${len} ${langData.chars}`;
+    let len = document.getElementById('sourceText')?.value.length || 0;
+    let charCounter = document.getElementById('charCounter');
+    if (charCounter) charCounter.innerText = `${len} ${langData.chars}`;
     document.querySelectorAll('#translationSpinner span').forEach(span => {
-      if(span.dataset.i18n === 'translating') span.innerText = langData.translating;
+      if (span.dataset.i18n === 'translating') span.innerText = langData.translating;
     });
   }
 
-  uiLangSelect.addEventListener('change', (e) => {
-    currentUILang = e.target.value;
-    localStorage.setItem('blv_ui_lang', currentUILang);
-    updateUILanguage();
-    updateLists(); // refresh empty state texts
-  });
-  
-  updateUILanguage();
+  if (uiLangSelect) {
+    uiLangSelect.addEventListener('change', (e) => {
+      currentUILang = e.target.value;
+      localStorage.setItem('blv_ui_lang', currentUILang);
+      updateUILanguage();
+      updateLists();
+    });
+  }
 
-  // ==================================================================
+  updateUILanguage();
 
   const langNames = {
     auto: "ئۆتۆماتیکی", NL: "هۆڵەندی", EN: "ئینگلیزی", KU: "کورمانجی",
@@ -605,7 +648,7 @@
   };
 
   function normalizeLang(lang) {
-    if (lang === "CKB") return "ckb"; 
+    if (lang === "CKB") return "ckb";
     if (lang === "KU") return "ku";
     if (lang === "auto") return "auto";
     return lang.toLowerCase();
@@ -615,20 +658,15 @@
     if (!text.trim()) return "";
     const srcNorm = normalizeLang(sourceLang);
     const tgtNorm = normalizeLang(targetLang);
-    
     try {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${srcNorm}&tl=${tgtNorm}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Google API Error: ${res.status}`);
       const data = await res.json();
       if (data && data[0]) return data[0].map(item => item[0]).join('');
-    } catch(e) { console.warn("Google translate mislukt, proberen met DeepL...", e); }
-    
-    if(sourceLang !== 'auto') {
-      const endpoints = [
-        "https://deeplx.ache.workers.dev/translate",
-        "https://deeplx.owo.network/translate"
-      ];
+    } catch(e) { console.warn("Google translate failed, trying DeepL...", e); }
+    if (sourceLang !== 'auto') {
+      const endpoints = ["https://deeplx.ache.workers.dev/translate", "https://deeplx.owo.network/translate"];
       for (let endpoint of endpoints) {
         try {
           const res = await fetch(endpoint, {
@@ -638,31 +676,34 @@
           });
           if (res.ok) {
             const data = await res.json();
-            if(data.data) return data.data;
+            if (data.data) return data.data;
           }
-        } catch(e) { console.warn(`DeepL Endpoint faalde: ${endpoint}`, e); }
+        } catch(e) { console.warn(`DeepL Endpoint failed: ${endpoint}`, e); }
       }
     }
-    return `[کێشە لە سێرڤەر - Fout bij verbinding met vertaalserver]`;
+    return `[کێشە لە سێرڤەر - Connection error]`;
   };
 
-  window.showToast = (msg, duration=3000) => {
+  window.showToast = (msg, duration = 3000) => {
     document.querySelectorAll('.toast').forEach(t => t.remove());
     let toast = document.createElement('div');
     toast.className = 'toast';
     toast.innerText = msg;
     document.body.appendChild(toast);
     setTimeout(() => { toast.style.opacity = '0'; }, duration);
-  setTimeout(() => toast.remove(), duration + 400);
+    setTimeout(() => toast.remove(), duration + 400);
   };
 
   if (localStorage.getItem('blv_dark') === 'dark') document.body.classList.add('dark');
-  document.getElementById('darkModeToggle').onclick = () => {
-    document.body.classList.toggle('dark');
-    let isDark = document.body.classList.contains('dark');
-    localStorage.setItem('blv_dark', isDark ? 'dark' : 'light');
-    window.showToast(isDark ? '🌙' : '☀️');
-  };
+  const darkToggle = document.getElementById('darkModeToggle');
+  if (darkToggle) {
+    darkToggle.onclick = () => {
+      document.body.classList.toggle('dark');
+      let isDark = document.body.classList.contains('dark');
+      localStorage.setItem('blv_dark', isDark ? 'dark' : 'light');
+      window.showToast(isDark ? '🌙' : '☀️');
+    };
+  }
 
   const sourceLang = document.getElementById('sourceLang');
   const targetLang = document.getElementById('targetLang');
@@ -671,7 +712,7 @@
   const swapLangs = document.getElementById('swapLangs');
   const charCounter = document.getElementById('charCounter');
   const spinnerContainer = document.getElementById('translationSpinner');
-  
+
   let history = JSON.parse(localStorage.getItem('trans_history') || '[]');
   let favorites = JSON.parse(localStorage.getItem('trans_favorites') || '[]');
 
@@ -679,123 +720,138 @@
     localStorage.setItem('trans_history', JSON.stringify(history));
     localStorage.setItem('trans_favorites', JSON.stringify(favorites));
     const langData = uiTranslations[currentUILang];
-    
     const historyList = document.getElementById('historyList');
-    historyList.innerHTML = history.length ? history.slice(0,10).map(item => `
-      <li>
-        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0,30))}...</span></div>
-        <button class="icon-btn restore-history" data-src="${escapeHtml(item.src)}" data-tgt="${escapeHtml(item.tgt)}" data-sl="${item.srcLang}" data-tl="${item.tgtLang}" style="width:35px; height:35px;">↺</button>
-      </li>
-    `).join('') : `<li><span style="color:#64748b;">${langData.noHistory}</span></li>`;
-
+    if (historyList) {
+      historyList.innerHTML = history.length ? history.slice(0, 10).map(item => `
+        <li><div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0, 30))}...</span></div>
+        <button class="icon-btn restore-history" data-src="${escapeHtml(item.src)}" data-tgt="${escapeHtml(item.tgt)}" data-sl="${item.srcLang}" data-tl="${item.tgtLang}" style="width:35px; height:35px;">↺</button></li>
+      `).join('') : `<li><span style="color:#64748b;">${langData.noHistory}</span></li>`;
+    }
     const favList = document.getElementById('favoritesList');
-    favList.innerHTML = favorites.length ? favorites.map((item, idx) => `
-      <li>
-        <div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0,30))}...</span></div>
-        <button class="icon-btn delFav" data-idx="${idx}" style="color:#ef4444; width:35px; height:35px;">✖</button>
-      </li>
-    `).join('') : `<li><span style="color:#64748b;">${langData.noFavorites}</span></li>`;
-
+    if (favList) {
+      favList.innerHTML = favorites.length ? favorites.map((item, idx) => `
+        <li><div style="font-size:0.9rem"><strong>${langNames[item.srcLang]} → ${langNames[item.tgtLang]}</strong><br><span style="color:#64748b">${escapeHtml(item.src.substring(0, 30))}...</span></div>
+        <button class="icon-btn delFav" data-idx="${idx}" style="color:#ef4444; width:35px; height:35px;">✖</button></li>
+      `).join('') : `<li><span style="color:#64748b;">${langData.noFavorites}</span></li>`;
+    }
     document.querySelectorAll('.restore-history').forEach(btn => btn.onclick = (e) => {
-      sourceText.value = btn.dataset.src; targetText.value = btn.dataset.tgt;
-      sourceLang.value = btn.dataset.sl; targetLang.value = btn.dataset.tl;
-      charCounter.innerText = `${sourceText.value.length} ${langData.chars}`;
+      if (sourceText) sourceText.value = btn.dataset.src;
+      if (targetText) targetText.value = btn.dataset.tgt;
+      if (sourceLang) sourceLang.value = btn.dataset.sl;
+      if (targetLang) targetLang.value = btn.dataset.tl;
+      if (charCounter) charCounter.innerText = `${sourceText?.value.length || 0} ${langData.chars}`;
       window.showToast('✅');
     });
     document.querySelectorAll('.delFav').forEach(btn => btn.onclick = (e) => {
-      favorites.splice(btn.dataset.idx, 1); updateLists(); window.showToast('🗑️');
+      favorites.splice(btn.dataset.idx, 1);
+      updateLists();
+      window.showToast('🗑️');
     });
   }
 
   let debounceTimer;
   async function performTranslation() {
+    if (!sourceText || !targetText) return;
     let src = sourceText.value.trim();
     if (!src) { targetText.value = ''; return; }
-    
     targetText.classList.remove('fade-update');
-    spinnerContainer.style.display = 'flex';
+    if (spinnerContainer) spinnerContainer.style.display = 'flex';
     try {
-      let translated = await window.translateText(src, sourceLang.value, targetLang.value);
+      let translated = await window.translateText(src, sourceLang?.value || 'auto', targetLang?.value || 'en');
       targetText.value = translated;
-      void targetText.offsetWidth; 
+      void targetText.offsetWidth;
       targetText.classList.add('fade-update');
-      
-      if(!history.length || history[0].src !== src) {
-        history.unshift({ src, tgt: translated, srcLang: sourceLang.value, tgtLang: targetLang.value });
+      if (!history.length || history[0].src !== src) {
+        history.unshift({ src, tgt: translated, srcLang: sourceLang?.value || 'auto', tgtLang: targetLang?.value || 'en' });
         if (history.length > 20) history.pop();
         updateLists();
       }
-    } catch(e) { 
-  targetText.value = '[هەڵە: وەرگێڕان شکست هێنا - پشکنینی پەیوەندی ئینتەرنێت]'; 
-}
-    finally { spinnerContainer.style.display = 'none'; }
+    } catch(e) {
+      targetText.value = '[هەڵە: وەرگێڕان شکست هێنا - پشکنینی پەیوەندی ئینتەرنێت]';
+    } finally { if (spinnerContainer) spinnerContainer.style.display = 'none'; }
   }
 
-  sourceText.addEventListener('input', () => {
-    charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(performTranslation, 600);
-  });
-  
-  [sourceLang, targetLang].forEach(el => el.addEventListener('change', performTranslation));
+  if (sourceText) {
+    sourceText.addEventListener('input', () => {
+      if (charCounter) charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(performTranslation, 600);
+    });
+  }
+  if (sourceLang && targetLang) {
+    [sourceLang, targetLang].forEach(el => el.addEventListener('change', performTranslation));
+  }
 
-document.getElementById('swapLangs').addEventListener('click', () => {
-    // ئەگەر زمانەکە لەسەر 'auto' بێت، تەنها پەیامی هەڵەکە پیشان دەدات و ناوەستێت
-    if(sourceLang.value === 'auto') { 
-      window.showToast(uiTranslations[currentUILang].autoSwapError || '⚠️'); 
-      return; 
-    }
-    
-    // ئاڵوگۆڕکردنی زمانەکان (Swap)
-    const temp = sourceLang.value;
-    sourceLang.value = targetLang.value;
-    targetLang.value = temp;
-    
-    // ئاڵوگۆڕکردنی دەقەکان (ئەگەر هەبێت)
-    const tempText = sourceText.value;
-    sourceText.value = targetText.value;
-    targetText.value = tempText;
-    
-    // ئەنجامدانی وەرگێڕان دوای گۆڕینەکە
-    performTranslation();
-  });
-  document.getElementById('copyTargetBtn').onclick = () => {
-    navigator.clipboard.writeText(targetText.value);
-    window.showToast(uiTranslations[currentUILang].copySuccess);
-  };
+  if (swapLangs) {
+    swapLangs.addEventListener('click', () => {
+      if (sourceLang.value === 'auto') {
+        window.showToast(uiTranslations[currentUILang].autoSwapError || '⚠️');
+        return;
+      }
+      const temp = sourceLang.value;
+      sourceLang.value = targetLang.value;
+      targetLang.value = temp;
+      const tempText = sourceText.value;
+      sourceText.value = targetText.value;
+      targetText.value = tempText;
+      performTranslation();
+    });
+  }
 
-  document.getElementById('favoriteBtn').onclick = () => {
-    if (!sourceText.value.trim() || !targetText.value.trim()) return;
-    favorites.unshift({ src: sourceText.value, tgt: targetText.value, srcLang: sourceLang.value, tgtLang: targetLang.value });
-    updateLists();
-    window.showToast('⭐');
-  };
+  const copyBtn = document.getElementById('copyTargetBtn');
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      if (targetText) navigator.clipboard.writeText(targetText.value);
+      window.showToast(uiTranslations[currentUILang].copySuccess);
+    };
+  }
 
-  document.getElementById('clearSourceBtn').onclick = () => {
-    sourceText.value = ''; targetText.value = '';
-    charCounter.innerText = `0 ${uiTranslations[currentUILang].chars}`;
-  };
+  const favBtn = document.getElementById('favoriteBtn');
+  if (favBtn) {
+    favBtn.onclick = () => {
+      if (!sourceText?.value.trim() || !targetText?.value.trim()) return;
+      favorites.unshift({ src: sourceText.value, tgt: targetText.value, srcLang: sourceLang?.value || 'auto', tgtLang: targetLang?.value || 'en' });
+      updateLists();
+      window.showToast('⭐');
+    };
+  }
 
-  document.getElementById('clearHistoryBtn').onclick = () => {
-    history = []; updateLists(); window.showToast('🗑️');
-  };
+  const clearSrcBtn = document.getElementById('clearSourceBtn');
+  if (clearSrcBtn) {
+    clearSrcBtn.onclick = () => {
+      if (sourceText) sourceText.value = '';
+      if (targetText) targetText.value = '';
+      if (charCounter) charCounter.innerText = `0 ${uiTranslations[currentUILang].chars}`;
+    };
+  }
 
-  document.getElementById('shareBtn').onclick = async () => {
-    let text = targetText.value.trim();
-    if(!text) return window.showToast('⚠️');
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Blvertaling', text: text }); } 
-      catch(e) { console.log(e); }
-    } else { window.showToast('⚠️'); }
-  };
+  const clearHistBtn = document.getElementById('clearHistoryBtn');
+  if (clearHistBtn) {
+    clearHistBtn.onclick = () => {
+      history = [];
+      updateLists();
+      window.showToast('🗑️');
+    };
+  }
+
+  const shareBtn = document.getElementById('shareBtn');
+  if (shareBtn) {
+    shareBtn.onclick = async () => {
+      let text = targetText?.value.trim();
+      if (!text) return window.showToast('⚠️');
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Blvertaling', text: text }); } catch(e) { console.log(e); }
+      } else { window.showToast('⚠️'); }
+    };
+  }
 
   const speechInputBtn = document.getElementById('speechInputBtn');
   let isRecording = false;
   let recognition;
-  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  if (speechInputBtn && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SpeechRec();
-    recognition.continuous = true; 
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.onstart = () => {
       isRecording = true;
@@ -808,32 +864,29 @@ document.getElementById('swapLangs').addEventListener('click', () => {
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + ' ';
       }
-      if(finalTranscript) {
+      if (finalTranscript && sourceText) {
         sourceText.value += (sourceText.value ? ' ' : '') + finalTranscript;
-        charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
+        if (charCounter) charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
         performTranslation();
       }
     };
-    recognition.onerror = (e) => { 
-    window.showToast('⚠️'); 
-    stopRecording(); 
-  };
-  recognition.onend = () => { 
-    stopRecording(); 
-  };
-} else { 
-  speechInputBtn.style.display = 'none'; 
-}
+    recognition.onerror = (e) => { window.showToast('⚠️'); stopRecording(); };
+    recognition.onend = () => { stopRecording(); };
+  } else if (speechInputBtn) {
+    speechInputBtn.style.display = 'none';
+  }
 
   function stopRecording() {
     isRecording = false;
-    speechInputBtn.innerHTML = uiTranslations[currentUILang].speechInputBtn;
-    speechInputBtn.style.background = '#10b981';
-    if(recognition) recognition.stop();
-}
-  
+    if (speechInputBtn) {
+      speechInputBtn.innerHTML = uiTranslations[currentUILang].speechInputBtn;
+      speechInputBtn.style.background = '#10b981';
+    }
+    if (recognition) recognition.stop();
+  }
+
   function getSpeechLang(lang) {
-    switch(lang) {
+    switch (lang) {
       case 'EN': return 'en-US';
       case 'NL': return 'nl-NL';
       case 'TR': return 'tr-TR';
@@ -842,55 +895,63 @@ document.getElementById('swapLangs').addEventListener('click', () => {
       case 'ES': return 'es-ES';
       case 'AR': return 'ar-EG';
       case 'FA': return 'fa-IR';
-      default: return 'en-US'; 
+      default: return 'en-US';
     }
   }
 
-  speechInputBtn.onclick = () => {
-    if(!recognition) return;
-    if(isRecording) { 
-      isRecording = false; 
-      recognition.stop(); 
-      window.showToast('🛑'); 
-    } else {
-      recognition.lang = getSpeechLang(sourceLang.value);
-      recognition.start();
-    }
-  };
+  if (speechInputBtn) {
+    speechInputBtn.onclick = () => {
+      if (!recognition) return;
+      if (isRecording) {
+        isRecording = false;
+        recognition.stop();
+        window.showToast('🛑');
+      } else {
+        recognition.lang = getSpeechLang(sourceLang?.value || 'EN');
+        recognition.start();
+      }
+    };
+  }
 
-  document.getElementById('speechOutputBtn').onclick = () => {
-    let text = targetText.value;
-    if (!text) return;
-    let utterance = new SpeechSynthesisUtterance(text);
-    let tgt = targetLang.value;
-    utterance.lang = tgt === 'NL' ? 'nl-NL' : (tgt === 'EN' ? 'en-US' : (tgt === 'TR' ? 'tr-TR' : 'en-US'));
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  };
+  const speechOutputBtn = document.getElementById('speechOutputBtn');
+  if (speechOutputBtn) {
+    speechOutputBtn.onclick = () => {
+      let text = targetText?.value;
+      if (!text) return;
+      let utterance = new SpeechSynthesisUtterance(text);
+      let tgt = targetLang?.value || 'EN';
+      utterance.lang = tgt === 'NL' ? 'nl-NL' : (tgt === 'EN' ? 'en-US' : (tgt === 'TR' ? 'tr-TR' : 'en-US'));
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    };
+  }
 
-  document.getElementById('lookupWordBtn').onclick = async () => {
-    let word = document.getElementById('dictionaryWord').value.trim();
-    let resDiv = document.getElementById('dictionaryResult');
-    if (!word) return;
-    resDiv.innerHTML = '⏳...';
-    try {
-      let res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
-      if (res.ok) {
-        let data = await res.json();
-        let defs = data[0]?.meanings[0]?.definitions;
-        if(defs) {
-          resDiv.innerHTML = `<strong>${word}</strong>:<br><ul>` + defs.slice(0,3).map(d => `<li style="padding:8px; margin:5px 0; font-size:0.9rem;">- ${d.definition}</li>`).join('') + `</ul>`;
-        }
-      } else resDiv.innerHTML = `<span style="color:#ef4444;">⚠️</span>`;
-    } catch(e) { resDiv.innerHTML = '⚠️'; }
-  };
+  const lookupBtn = document.getElementById('lookupWordBtn');
+  const dictionaryWord = document.getElementById('dictionaryWord');
+  const dictionaryResult = document.getElementById('dictionaryResult');
+  if (lookupBtn && dictionaryWord && dictionaryResult) {
+    lookupBtn.onclick = async () => {
+      let word = dictionaryWord.value.trim();
+      if (!word) return;
+      dictionaryResult.innerHTML = '⏳...';
+      try {
+        let res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (res.ok) {
+          let data = await res.json();
+          let defs = data[0]?.meanings[0]?.definitions;
+          if (defs) {
+            dictionaryResult.innerHTML = `<strong>${word}</strong>:<br><ul>` + defs.slice(0, 3).map(d => `<li style="padding:8px; margin:5px 0; font-size:0.9rem;">- ${d.definition}</li>`).join('') + `</ul>`;
+          }
+        } else dictionaryResult.innerHTML = `<span style="color:#ef4444;">⚠️</span>`;
+      } catch(e) { dictionaryResult.innerHTML = '⚠️'; }
+    };
+  }
 
-  // OCR with image preview
   const ocrImageBtn = document.getElementById('ocrImageBtn');
   const ocrPreviewContainer = document.getElementById('ocrPreviewContainer');
   const ocrPreviewImg = document.getElementById('ocrPreviewImg');
   const removeOcrPreview = document.getElementById('removeOcrPreview');
-  
+
   function loadTesseract() {
     if (window.Tesseract) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -901,55 +962,70 @@ document.getElementById('swapLangs').addEventListener('click', () => {
     });
   }
 
-  ocrImageBtn.onclick = async () => {
-    window.showToast('⏳...');
-    await loadTesseract();
-    let input = document.createElement('input');
-    input.type = 'file'; input.accept = 'image/*';
-    input.onchange = async (e) => {
-      let file = e.target.files[0];
-      if (!file) return;
-      window.showToast('📷...');
-      let img = new Image();
-      const objectUrl = URL.createObjectURL(file);
-      img.src = objectUrl;
-      img.onload = async () => {
-        ocrPreviewImg.src = objectUrl;
-        ocrPreviewContainer.style.display = 'block';
-        let result = await window.Tesseract.recognize(img, 'eng+nld+kur', { logger: m => {} });
-        sourceText.value = result.data.text;
-        charCounter.innerText = `${sourceText.value.length} ${uiTranslations[currentUILang].chars}`;
-        performTranslation();
-        window.showToast('✅');
+  if (ocrImageBtn) {
+    ocrImageBtn.onclick = async () => {
+      window.showToast('⏳...');
+      await loadTesseract();
+      let input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.onchange = async (e) => {
+        let file = e.target.files[0];
+        if (!file) return;
+        window.showToast('📷...');
+        let img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.src = objectUrl;
+        img.onload = async () => {
+          if (ocrPreviewImg) ocrPreviewImg.src = objectUrl;
+          if (ocrPreviewContainer) ocrPreviewContainer.style.display = 'block';
+          let result = await window.Tesseract.recognize(img, 'eng+nld+kur', { logger: m => {} });
+          if (sourceText) sourceText.value = result.data.text;
+          if (charCounter) charCounter.innerText = `${sourceText?.value.length || 0} ${uiTranslations[currentUILang].chars}`;
+          performTranslation();
+          window.showToast('✅');
+        };
       };
+      input.click();
     };
-    input.click();
-  };
-  
-  removeOcrPreview.addEventListener('click', () => {
-    ocrPreviewContainer.style.display = 'none';
-    ocrPreviewImg.src = '';
-  });
+  }
+
+  if (removeOcrPreview) {
+    removeOcrPreview.addEventListener('click', () => {
+      if (ocrPreviewContainer) ocrPreviewContainer.style.display = 'none';
+      if (ocrPreviewImg) ocrPreviewImg.src = '';
+    });
+  }
 
   const aiModal = document.getElementById('aiModal');
   const aiChatLog = document.getElementById('aiChatLog');
   const aiPrompt = document.getElementById('aiPrompt');
-  document.getElementById('aiChatBtn').onclick = () => {
-    aiModal.style.display = 'flex';
-    if(!aiChatLog.innerHTML) aiChatLog.innerHTML = `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖</div>`;
-  };
-  document.getElementById('closeModalBtn').onclick = () => aiModal.style.display = 'none';
-  document.getElementById('sendAiBtn').onclick = () => {
-    let q = aiPrompt.value.trim();
-    if (!q) return;
-    aiChatLog.innerHTML += `<div style="background:var(--primary-color); color:white; padding:10px 15px; border-radius:15px; align-self:flex-end; max-width:80%;">${escapeHtml(q)}</div>`;
-    aiPrompt.value = '';
-    setTimeout(() => {
-      let answer = `💡 (AI dema ku server tê girêdan dê bersivê bide)`;
-      aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start; max-width:80%; border: 1px solid var(--border-color);">🤖 ${answer}</div>`;
-      aiChatLog.scrollTop = aiChatLog.scrollHeight;
-    }, 800);
-  };
+  const aiChatBtn = document.getElementById('aiChatBtn');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const sendAiBtn = document.getElementById('sendAiBtn');
+
+  if (aiChatBtn && aiModal) {
+    aiChatBtn.onclick = () => {
+      aiModal.style.display = 'flex';
+      if (aiChatLog && !aiChatLog.innerHTML) aiChatLog.innerHTML = `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start;">🤖</div>`;
+    };
+  }
+  if (closeModalBtn && aiModal) {
+    closeModalBtn.onclick = () => aiModal.style.display = 'none';
+  }
+  if (sendAiBtn && aiPrompt && aiChatLog) {
+    sendAiBtn.onclick = () => {
+      let q = aiPrompt.value.trim();
+      if (!q) return;
+      aiChatLog.innerHTML += `<div style="background:var(--primary-color); color:white; padding:10px 15px; border-radius:15px; align-self:flex-end; max-width:80%;">${escapeHtml(q)}</div>`;
+      aiPrompt.value = '';
+      setTimeout(() => {
+        let answer = `💡 (AI demo - your question: "${escapeHtml(q)}")`;
+        aiChatLog.innerHTML += `<div style="background:var(--card-bg); padding:10px 15px; border-radius:15px; align-self:flex-start; max-width:80%; border: 1px solid var(--border-color);">🤖 ${answer}</div>`;
+        aiChatLog.scrollTop = aiChatLog.scrollHeight;
+      }, 800);
+    };
+  }
 
   function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]); }
 
